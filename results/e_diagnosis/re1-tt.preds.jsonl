@@ -1,0 +1,10 @@
+{"case_id": "re1-tt-0001", "model": "e_diagnosis", "ranks": ["ts-ticket-office-service_mem", "ts-inside-payment-service_mem", "ts-payment-mongo_mem"], "usage": {"wall_time_s": 5.722}, "fallback": false}
+{"case_id": "re1-tt-0002", "model": "e_diagnosis", "ranks": ["ts-config-service_mem", "ts-payment-service_mem", "ts-price-service_mem"], "usage": {"wall_time_s": 6.724}, "fallback": false}
+{"case_id": "re1-tt-0007", "model": "e_diagnosis", "ranks": ["ts-price-mongo_mem", "ts-ticketinfo-service_mem", "ts-travel2-mongo_mem"], "usage": {"wall_time_s": 6.317}, "fallback": false}
+{"case_id": "re1-tt-0008", "model": "e_diagnosis", "ranks": ["ts-consign-mongo_mem", "ts-food-map-mongo_mem", "ts-user-mongo_mem"], "usage": {"wall_time_s": 6.177}, "fallback": false}
+{"case_id": "re1-tt-0010", "model": "e_diagnosis", "ranks": ["ts-admin-basic-info-service_mem", "ts-auth-mongo_mem", "ts-travel-mongo_mem"], "usage": {"wall_time_s": 9.138}, "fallback": false}
+{"case_id": "re1-tt-0018", "model": "e_diagnosis", "ranks": ["ts-assurance-service_mem", "ts-consign-price-service_mem", "ts-food-service_mem"], "usage": {"wall_time_s": 5.763}, "fallback": false}
+{"case_id": "re1-tt-0019", "model": "e_diagnosis", "ranks": ["ts-food-map-mongo_mem", "ts-inside-payment-service_mem", "ts-consign-price-service_mem"], "usage": {"wall_time_s": 5.439}, "fallback": false}
+{"case_id": "re1-tt-0021", "model": "e_diagnosis", "ranks": ["ts-news-service_mem", "ts-order-service_mem", "ts-assurance-service_mem"], "usage": {"wall_time_s": 5.248}, "fallback": false}
+{"case_id": "re1-tt-0022", "model": "e_diagnosis", "ranks": ["ts-config-service_mem", "ts-admin-basic-info-service_mem", "ts-assurance-service_mem"], "usage": {"wall_time_s": 5.128}, "fallback": false}
+{"case_id": "re1-tt-0030", "model": "e_diagnosis", "ranks": ["ts-config-service_mem", "ts-ticketinfo-service_mem", "ts-price-service_mem"], "usage": {"wall_time_s": 6.718}, "fallback": false}

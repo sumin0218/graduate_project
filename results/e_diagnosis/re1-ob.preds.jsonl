@@ -1,0 +1,10 @@
+{"case_id": "re1-ob-0001", "model": "e_diagnosis", "ranks": ["recommendationservice_latency", "paymentservice_latency", "frontend_latency"], "usage": {"wall_time_s": 1.589}, "fallback": false}
+{"case_id": "re1-ob-0002", "model": "e_diagnosis", "ranks": ["paymentservice_mem", "main_mem", "productcatalogservice_latency"], "usage": {"wall_time_s": 1.498}, "fallback": false}
+{"case_id": "re1-ob-0003", "model": "e_diagnosis", "ranks": ["currencyservice_latency", "redis_cpu", "productcatalogservice_latency"], "usage": {"wall_time_s": 1.556}, "fallback": false}
+{"case_id": "re1-ob-0004", "model": "e_diagnosis", "ranks": ["main_mem", "productcatalogservice_latency", "cartservice_latency"], "usage": {"wall_time_s": 1.525}, "fallback": false}
+{"case_id": "re1-ob-0006", "model": "e_diagnosis", "ranks": ["main_mem", "paymentservice_mem", "shippingservice_latency"], "usage": {"wall_time_s": 1.726}, "fallback": false}
+{"case_id": "re1-ob-0007", "model": "e_diagnosis", "ranks": ["cartservice_latency", "paymentservice_mem", "frontend_latency"], "usage": {"wall_time_s": 1.488}, "fallback": false}
+{"case_id": "re1-ob-0010", "model": "e_diagnosis", "ranks": ["main_mem", "emailservice_mem", "checkoutservice_latency"], "usage": {"wall_time_s": 1.419}, "fallback": false}
+{"case_id": "re1-ob-0011", "model": "e_diagnosis", "ranks": ["adservice_mem", "checkoutservice_mem", "recommendationservice_mem"], "usage": {"wall_time_s": 1.492}, "fallback": false}
+{"case_id": "re1-ob-0017", "model": "e_diagnosis", "ranks": ["main_mem", "checkoutservice_latency", "shippingservice_latency"], "usage": {"wall_time_s": 1.405}, "fallback": false}
+{"case_id": "re1-ob-0030", "model": "e_diagnosis", "ranks": ["main_mem", "paymentservice_mem", "emailservice_mem"], "usage": {"wall_time_s": 1.576}, "fallback": false}

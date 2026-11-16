@@ -16,3 +16,6 @@ venv/
 
 # Benchmark data (RCAEval download, large)
 data/
+RE1-OB.zip
+# rcaeval-agent export 결과 (data/ 하드링크 + 정답 파일)
+agent_tasks/

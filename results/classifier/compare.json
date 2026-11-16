@@ -1,0 +1,184 @@
+{
+  "n_train": 343,
+  "n_test": 30,
+  "n_groups": 15,
+  "models": {
+    "random_forest": {
+      "cv_unseen_service": {
+        "acc": 0.848,
+        "cpu": 0.72,
+        "mem": 1.0,
+        "disk": 0.84,
+        "delay": 0.81,
+        "loss": 0.87
+      },
+      "test": {
+        "oracle": {
+          "acc": 1.0,
+          "cpu": 1.0,
+          "mem": 1.0,
+          "disk": 1.0,
+          "delay": 1.0,
+          "loss": 1.0
+        },
+        "haiku": {
+          "acc": 0.867,
+          "cpu": 0.83,
+          "mem": 1.0,
+          "disk": 0.67,
+          "delay": 0.83,
+          "loss": 1.0
+        },
+        "opus": {
+          "acc": 0.967,
+          "cpu": 1.0,
+          "mem": 1.0,
+          "disk": 0.83,
+          "delay": 1.0,
+          "loss": 1.0
+        }
+      },
+      "seconds": 18.6
+    },
+    "gradient_boosting": {
+      "cv_unseen_service": {
+        "acc": 0.825,
+        "cpu": 0.71,
+        "mem": 0.99,
+        "disk": 0.86,
+        "delay": 0.77,
+        "loss": 0.81
+      },
+      "test": {
+        "oracle": {
+          "acc": 1.0,
+          "cpu": 1.0,
+          "mem": 1.0,
+          "disk": 1.0,
+          "delay": 1.0,
+          "loss": 1.0
+        },
+        "haiku": {
+          "acc": 0.9,
+          "cpu": 0.83,
+          "mem": 1.0,
+          "disk": 0.67,
+          "delay": 1.0,
+          "loss": 1.0
+        },
+        "opus": {
+          "acc": 0.967,
+          "cpu": 1.0,
+          "mem": 1.0,
+          "disk": 0.83,
+          "delay": 1.0,
+          "loss": 1.0
+        }
+      },
+      "seconds": 9.0
+    },
+    "logistic_regression": {
+      "cv_unseen_service": {
+        "acc": 0.796,
+        "cpu": 0.75,
+        "mem": 0.99,
+        "disk": 0.77,
+        "delay": 0.78,
+        "loss": 0.69
+      },
+      "test": {
+        "oracle": {
+          "acc": 0.833,
+          "cpu": 0.83,
+          "mem": 1.0,
+          "disk": 0.67,
+          "delay": 0.83,
+          "loss": 0.83
+        },
+        "haiku": {
+          "acc": 0.733,
+          "cpu": 0.67,
+          "mem": 1.0,
+          "disk": 0.33,
+          "delay": 0.83,
+          "loss": 0.83
+        },
+        "opus": {
+          "acc": 0.833,
+          "cpu": 0.83,
+          "mem": 1.0,
+          "disk": 0.67,
+          "delay": 0.83,
+          "loss": 0.83
+        }
+      },
+      "seconds": 0.4
+    },
+    "knn": {
+      "cv_unseen_service": {
+        "acc": 0.79,
+        "cpu": 0.74,
+        "mem": 1.0,
+        "disk": 0.78,
+        "delay": 0.78,
+        "loss": 0.65
+      },
+      "test": {
+        "oracle": {
+          "acc": 0.867,
+          "cpu": 0.83,
+          "mem": 1.0,
+          "disk": 0.67,
+          "delay": 0.83,
+          "loss": 1.0
+        },
+        "haiku": {
+          "acc": 0.8,
+          "cpu": 0.67,
+          "mem": 1.0,
+          "disk": 0.5,
+          "delay": 0.83,
+          "loss": 1.0
+        },
+        "opus": {
+          "acc": 0.867,
+          "cpu": 0.83,
+          "mem": 1.0,
+          "disk": 0.67,
+          "delay": 0.83,
+          "loss": 1.0
+        }
+      },
+      "seconds": 0.5
+    }
+  },
+  "knn_example": {
+    "case": "re1-ob-0001",
+    "truth": "delay",
+    "neighbors": [
+      {
+        "case": "re1-ob-0027",
+        "fault": "delay",
+        "distance": 0.16
+      },
+      {
+        "case": "re1-ob-0057",
+        "fault": "delay",
+        "distance": 0.86
+      },
+      {
+        "case": "re1-ob-0122",
+        "fault": "delay",
+        "distance": 1.48
+      }
+    ]
+  },
+  "forest_top_features": {
+    "mem_median": 0.107,
+    "cpu_after_level": 0.106,
+    "mem_p95": 0.1,
+    "cpu_median": 0.085,
+    "cpu_std": 0.083,
+    "latency_median": 0.075
+  }
+}

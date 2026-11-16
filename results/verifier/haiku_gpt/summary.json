@@ -1,0 +1,82 @@
+{
+  "diagnosis": "results\\single\\haiku_type_re1",
+  "model": "gpt-6.1-sol",
+  "effort": "high",
+  "stopped": null,
+  "n": 30,
+  "service_before": {
+    "n": 30,
+    "AC@1": 0.8333333333333334,
+    "AC@3": 0.8666666666666667,
+    "AC@5": 0.8666666666666667,
+    "Avg@5": 0.8533333333333333,
+    "Chance@5": 0.18125936563436565,
+    "Lift@5": 0.6720739676989677
+  },
+  "service_after": {
+    "n": 30,
+    "AC@1": 0.8666666666666667,
+    "AC@3": 0.9,
+    "AC@5": 0.9,
+    "Avg@5": 0.8866666666666667,
+    "Chance@5": 0.18125936563436565,
+    "Lift@5": 0.7054073010323011
+  },
+  "fault_type_before": {
+    "n": 30,
+    "type_acc": 0.533,
+    "service_and_type_acc": 0.5,
+    "by_fault": {
+      "cpu": 1.0,
+      "delay": 0.67,
+      "disk": 0.0,
+      "loss": 0.0,
+      "mem": 1.0
+    },
+    "confusion": {
+      "mem->mem": 6,
+      "cpu->cpu": 6,
+      "disk->cpu": 6,
+      "delay->delay": 4,
+      "loss->delay": 4,
+      "loss->cpu": 2,
+      "delay->cpu": 2
+    }
+  },
+  "fault_type_after": {
+    "n": 30,
+    "type_acc": 0.6,
+    "service_and_type_acc": 0.567,
+    "by_fault": {
+      "cpu": 1.0,
+      "delay": 1.0,
+      "disk": 0.0,
+      "loss": 0.0,
+      "mem": 1.0
+    },
+    "confusion": {
+      "mem->mem": 6,
+      "delay->delay": 6,
+      "cpu->cpu": 6,
+      "disk->cpu": 6,
+      "loss->delay": 5,
+      "loss->cpu": 1
+    }
+  },
+  "outcome": {
+    "service": {
+      "corrected": 1,
+      "damaged": 0
+    },
+    "fault_type": {
+      "corrected": 2,
+      "damaged": 0
+    }
+  },
+  "verdicts": {
+    "support": 22,
+    "reject": 8,
+    "null": 0
+  },
+  "cost_usd": 1.7934
+}

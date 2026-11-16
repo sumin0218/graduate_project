@@ -1,0 +1,10 @@
+{"case_id": "re1-ss-0001", "model": "e_diagnosis", "ranks": ["user-db_mem", "orders-db_mem", "carts-db_mem"], "usage": {"wall_time_s": 1.382}, "fallback": false}
+{"case_id": "re1-ss-0002", "model": "e_diagnosis", "ranks": ["carts_mem", "user-db_mem", "orders-db_mem"], "usage": {"wall_time_s": 1.388}, "fallback": false}
+{"case_id": "re1-ss-0003", "model": "e_diagnosis", "ranks": ["user-db_mem", "orders-db_mem", "carts-db_mem"], "usage": {"wall_time_s": 1.589}, "fallback": false}
+{"case_id": "re1-ss-0005", "model": "e_diagnosis", "ranks": ["user-db_mem", "orders-db_mem", "catalogue-db_mem"], "usage": {"wall_time_s": 2.666}, "fallback": false}
+{"case_id": "re1-ss-0007", "model": "e_diagnosis", "ranks": ["orders-db_mem", "user-db_mem", "carts_mem"], "usage": {"wall_time_s": 1.738}, "fallback": false}
+{"case_id": "re1-ss-0008", "model": "e_diagnosis", "ranks": ["orders-db_mem", "user-db_mem", "carts-db_mem"], "usage": {"wall_time_s": 2.268}, "fallback": false}
+{"case_id": "re1-ss-0010", "model": "e_diagnosis", "ranks": ["orders-db_mem", "user-db_mem", "carts-db_mem"], "usage": {"wall_time_s": 1.669}, "fallback": false}
+{"case_id": "re1-ss-0013", "model": "e_diagnosis", "ranks": ["orders-db_mem", "user-db_mem", "carts-db_mem"], "usage": {"wall_time_s": 2.284}, "fallback": false}
+{"case_id": "re1-ss-0021", "model": "e_diagnosis", "ranks": ["user-db_mem", "orders-db_mem", "user_mem"], "usage": {"wall_time_s": 1.888}, "fallback": false}
+{"case_id": "re1-ss-0032", "model": "e_diagnosis", "ranks": ["orders-db_mem", "payment_mem", "carts-db_mem"], "usage": {"wall_time_s": 2.127}, "fallback": false}

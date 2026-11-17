@@ -11,6 +11,7 @@ import time
 from rca_mas import blind, llm
 
 PROMPT_VERSION = "verifier-1"
+CLASSIFIER_PROMPT_VERSION = "verifier-2"  # 파이프라인: Classifier 결과를 함께 받는다
 LIMIT_NOTE = "Limit reached: call submit now with your final decision."
 NUDGE = "Use the tools, and finish by calling submit."
 
@@ -46,28 +47,41 @@ def verifier_tools():
 
 TOOL_SPECS = verifier_tools()
 SYSTEM_PROMPT = VERIFIER_PROMPT + blind.FAULT_TYPE_NOTE
+CLASSIFIER_NOTE = """
+
+In this pipeline the diagnosis's fault_type comes from a classifier trained on past incidents of these systems, not from the diagnosis agent; its probabilities are in fault_type_classifier. It is more reliable than judging the type by eye, because on these systems disk stress tends to look like CPU stress and packet loss like network delay. Focus your check on the root-cause service and the fault time, and reject on fault type alone only if the data clearly contradicts it."""
 
 
-def case_prompt(toolkit, diagnosis):
+def case_prompt(toolkit, diagnosis, classifier=None):
     window = toolkit.window
-    return json.dumps({
+    prompt = {
         "case": blind.blind_case_prompt(toolkit.task, window),
         "diagnosis": {
             "ranks": diagnosis["ranks"][:5],
-            "fault_type": diagnosis.get("fault_type"),
+            "fault_type": classifier["fault_type"] if classifier else diagnosis.get("fault_type"),
             "fault_time": diagnosis.get("fault_time"),
             "reasoning": diagnosis.get("reasoning"),
         },
-    }, indent=2)
+    }
+    if classifier:
+        prompt["fault_type_classifier"] = {"service": classifier["service"],
+                                           "probabilities": classifier["probabilities"]}
+    return json.dumps(prompt, indent=2)
 
 
-def run_case(case_dir, client, diagnosis, model="gpt-6.1-sol", effort="high", max_steps=30, max_cost_usd=None):
-    """Diagnosis 예측 하나를 검증해 (최종 예측, 궤적 기록)을 돌려준다."""
+def run_case(case_dir, client, diagnosis, model="gpt-6.1-sol", effort="high", max_steps=30, max_cost_usd=None,
+             classifier=None):
+    """Diagnosis 예측 하나를 검증해 (최종 예측, 궤적 기록)을 돌려준다.
+
+    classifier(ClassifierOutput dict)가 있으면 결함 종류를 그 답으로 바꿔 보여 주고 확률도 함께 준다.
+    """
     toolkit = blind.BlindToolkit(case_dir)
     meter = llm.OpenAIMeter(model)
+    prompt_version = CLASSIFIER_PROMPT_VERSION if classifier else PROMPT_VERSION
+    system = SYSTEM_PROMPT + CLASSIFIER_NOTE if classifier else SYSTEM_PROMPT
     records = [{"type": "meta", "case_id": toolkit.task["case_id"], "model": model, "effort": effort,
-                "prompt_version": PROMPT_VERSION, "diagnosis_model": diagnosis.get("model")}]
-    items = [{"role": "user", "content": case_prompt(toolkit, diagnosis)}]
+                "prompt_version": prompt_version, "diagnosis_model": diagnosis.get("model")}]
+    items = [{"role": "user", "content": case_prompt(toolkit, diagnosis, classifier)}]
     started = time.time()
     stop_reason = None
 
@@ -76,7 +90,7 @@ def run_case(case_dir, client, diagnosis, model="gpt-6.1-sol", effort="high", ma
         if final_turn:
             items.append({"role": "user", "content": LIMIT_NOTE})
 
-        response = llm.create_openai(client, model, effort, SYSTEM_PROMPT, items, TOOL_SPECS)
+        response = llm.create_openai(client, model, effort, system, items, TOOL_SPECS)
         meter.add(response)
         items += response.output
         records.append({"type": "message", "role": "assistant", "content": response.output_text,
@@ -120,7 +134,7 @@ def run_case(case_dir, client, diagnosis, model="gpt-6.1-sol", effort="high", ma
         "model": model,
         "diagnosis_model": diagnosis.get("model"),
         "effort": effort,
-        "prompt_version": PROMPT_VERSION,
+        "prompt_version": prompt_version,
         "stop_reason": stop_reason,
         "usage": usage,
     }

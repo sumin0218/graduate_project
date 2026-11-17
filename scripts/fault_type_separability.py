@@ -7,9 +7,9 @@ disk · network 지표가 없어도 구분된다면, LLM의 낮은 결함 종류
 실행: .venv/Scripts/python scripts/fault_type_separability.py
 """
 import json
+import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import confusion_matrix
@@ -18,39 +18,9 @@ from sklearn.model_selection import LeaveOneGroupOut, StratifiedKFold, cross_val
 from RCAEval.utility import read_data
 
 ROOT = Path(__file__).resolve().parent.parent
-TASKS = ROOT / "agent_tasks"
-DATASETS = ["re1-ob", "re1-ss", "re1-tt"]
-DEFECTIVE = {"re1-ob-0025", "re1-ob-0095"}  # 장애 구간이 비었거나 주입 시각이 잘못됨
-FAULTS = ["cpu", "mem", "disk", "delay", "loss"]
-HALF = 600
-FLOORS = {"cpu": 1.0, "mem": 1.0, "latency": 1e-3, "workload": 1e-3, "load": 1e-3, "error": 1e-3}
+sys.path.insert(0, str(ROOT / "src"))
 
-
-def log_ratio(after, before, floor):
-    return float(np.log(max(after, floor) / max(before, floor)))
-
-
-def features(data, inject, service):
-    before = data[data["time"] < inject].tail(HALF)
-    after = data[data["time"] >= inject].head(HALF)
-    out = {}
-    for indicator, floor in FLOORS.items():
-        name = "workload" if indicator == "load" else indicator  # OB만 load라는 이름을 쓴다
-        column = f"{service}_{indicator}"
-        if column not in data.columns:
-            continue
-        b, a = before[column], after[column]
-        out[f"{name}_median"] = log_ratio(a.median(), b.median(), floor)
-        out[f"{name}_p95"] = log_ratio(a.quantile(.95), b.quantile(.95), floor)
-        out[f"{name}_std"] = log_ratio(a.std(), b.std(), floor)
-        out[f"{name}_after_level"] = float(a.median())
-    others = [c for c in data.columns if c.endswith("_latency") and not c.startswith(service + "_")]
-    if others:
-        ratios = np.array([log_ratio(after[c].median(), before[c].median(), 1e-3) for c in others])
-        out["others_latency_max"] = float(ratios.max())
-        out["others_latency_mean"] = float(ratios.mean())
-        out["others_latency_n_up"] = float((ratios > 0.7).mean())
-    return out
+from rca_mas.classifier import DATASETS, DEFECTIVE, FAULTS, TASKS, features  # noqa: E402
 
 
 def load_cases():

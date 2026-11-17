@@ -38,11 +38,12 @@ def message_record(response):
 
 
 def run_case(case_dir, client, model, effort="high", max_steps=30, max_cost_usd=None,
-             prompt_version=PROMPT_VERSION, blind=False, fault_type=False, knowledge=None):
+             prompt_version=PROMPT_VERSION, blind=False, fault_type=False, knowledge=None, note=None):
     """사례 하나를 조사해 (예측, 궤적 기록)을 돌려준다.
 
     blind면 주입 시각을 숨기고, fault_type이면 결함 종류까지 제출받는다.
     knowledge는 데이터셋별 과거 사례 요약으로, 있으면 시스템 프롬프트에 덧붙인다.
+    note는 재진단 때 Supervisor가 전하는 메모로, 있으면 첫 턴 끝에 덧붙인다.
     """
     if blind:
         toolkit = blind_task.BlindToolkit(case_dir)
@@ -60,6 +61,9 @@ def run_case(case_dir, client, model, effort="high", max_steps=30, max_cost_usd=
         toolkit = CaseToolkit(case_dir)
         system, first_turn = system_prompt(prompt_version), case_prompt(toolkit.task)
         tools = llm.TOOL_SPECS
+    if note:
+        first_turn += "\n\n" + note
+        prompt_version += "+note"
     meter = llm.Meter(model)
     records = [{"type": "meta", "case_id": toolkit.task["case_id"], "model": model,
                 "effort": effort, "prompt_version": prompt_version}]

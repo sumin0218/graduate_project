@@ -28,11 +28,8 @@ from RCAEval.benchmark.scoring import to_service
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from fault_type_separability import DEFECTIVE, FAULTS, features  # noqa: E402
-from rca_mas.blind import BlindToolkit  # noqa: E402
+from rca_mas.classifier import DATASETS, DEFECTIVE, FAULTS, TASKS, case_features, load_answers  # noqa: E402
 
-TASKS = ROOT / "agent_tasks"
-DATASETS = ["re1-ob", "re1-ss", "re1-tt"]
 DIAGNOSIS_RUNS = {"haiku": "haiku_type_re1", "opus": "opus_type_re1"}
 
 
@@ -44,22 +41,6 @@ def candidates():
         "logistic_regression": make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000)),
         "knn": make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5, weights="distance")),
     }
-
-
-def load_answers():
-    answers = {}
-    for dataset in DATASETS:
-        with open(TASKS / f"{dataset}.answers.jsonl", encoding="utf-8") as f:
-            for line in f:
-                a = json.loads(line)
-                answers[a["case_id"]] = a
-    return answers
-
-
-def case_features(case_id, service, fault_time):
-    dataset = case_id.rsplit("-", 1)[0]
-    toolkit = BlindToolkit(str(TASKS / dataset / "cases" / case_id))
-    return features(toolkit.metrics(), fault_time, service)
 
 
 def inject_time(case_id):

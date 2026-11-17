@@ -1,0 +1,83 @@
+{
+  "cases": "results/subset30.json",
+  "threshold": 20,
+  "confirm_s": 30,
+  "confirm_threshold": 10,
+  "triage_prompt": "detector-triage-1",
+  "filter_threshold": 0.3,
+  "strict_threshold": 50,
+  "modes": {
+    "stats": {
+      "n": 30,
+      "normal_hours": 4.12,
+      "false_alarm_streams": 0.467,
+      "false_alarms_per_hour": 12.15,
+      "detected": 0.933,
+      "delay_median_s": 19.0,
+      "fault_time_error_median_s": 18.0,
+      "suspect_top1": 0.467,
+      "suspicions_per_stream": 2.6,
+      "cost_per_stream_usd": 0.0
+    },
+    "rule": {
+      "n": 30,
+      "normal_hours": 4.12,
+      "false_alarm_streams": 0.433,
+      "false_alarms_per_hour": 9.72,
+      "detected": 0.933,
+      "delay_median_s": 49.0,
+      "fault_time_error_median_s": 18.0,
+      "suspect_top1": 0.567,
+      "suspicions_per_stream": 2.53,
+      "cost_per_stream_usd": 0.0
+    },
+    "haiku": {
+      "n": 30,
+      "normal_hours": 4.12,
+      "false_alarm_streams": 0.433,
+      "false_alarms_per_hour": 11.42,
+      "detected": 0.933,
+      "delay_median_s": 49.0,
+      "fault_time_error_median_s": 11.0,
+      "suspect_top1": 0.567,
+      "suspicions_per_stream": 2.6,
+      "cost_per_stream_usd": 0.00261
+    },
+    "model": {
+      "n": 30,
+      "normal_hours": 4.12,
+      "false_alarm_streams": 0.1,
+      "false_alarms_per_hour": 2.43,
+      "detected": 0.9,
+      "delay_median_s": 49.0,
+      "fault_time_error_median_s": 18.0,
+      "suspect_top1": 0.6,
+      "suspicions_per_stream": 2.67,
+      "cost_per_stream_usd": 0.0
+    },
+    "model+haiku": {
+      "n": 30,
+      "normal_hours": 4.12,
+      "false_alarm_streams": 0.1,
+      "false_alarms_per_hour": 2.43,
+      "detected": 0.9,
+      "delay_median_s": 49.0,
+      "fault_time_error_median_s": 12.0,
+      "suspect_top1": 0.633,
+      "suspicions_per_stream": 2.67,
+      "cost_per_stream_usd": 0.00115
+    },
+    "stats-strict": {
+      "n": 30,
+      "normal_hours": 4.12,
+      "false_alarm_streams": 0.3,
+      "false_alarms_per_hour": 5.1,
+      "detected": 0.9,
+      "delay_median_s": 20.0,
+      "fault_time_error_median_s": 18.0,
+      "suspect_top1": 0.5,
+      "suspicions_per_stream": 1.6,
+      "cost_per_stream_usd": 0.0
+    }
+  }
+}

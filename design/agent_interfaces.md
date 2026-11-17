@@ -9,7 +9,7 @@
 ## 0. 전체 구조
 
 ```
-[상시 감시] Detector (통계 점수 → Haiku 선별)
+[상시 감시] Detector (통계 점수 → 학습한 선별 모델 → Haiku 설명)
                 │ 경보: 장애 시각 + 의심 서비스
                 ▼
 Supervisor (LLM) ── 진단 모델 승급 · 검증 생략 · 재진단 · 사람 이관 판단
@@ -29,7 +29,7 @@ Supervisor가 고를 수 있는 행동과 상한(재진단 횟수, 예산)은 **
 
 | 역할 | 하는 일 | 구현 · 모델 | 근거 (Phase 1 파일럿) |
 |---|---|---|---|
-| **Detector** | 서비스를 계속 감시해 장애 여부와 시작 시각, 의심 서비스를 판단 | 통계 이상 점수로 상시 확인, 점수가 튈 때만 Haiku가 진짜 장애인지 선별 | 시각 비공개 실험의 오답 5건 중 4건이 무관한 이상 신호에 속은 경우. 통계 경보만으로는 이런 신호가 오경보가 됨 |
+| **Detector** | 서비스를 계속 감시해 장애 여부와 시작 시각, 의심 서비스를 판단 | 통계 이상 점수로 상시 확인 → 점수가 튀면 30초 더 지켜본 뒤 **학습한 선별 모델**(랜덤 포레스트)이 경보 여부 결정 → 경보일 때만 Haiku가 시작 시각 · 의심 서비스 · 근거 작성 | 시각 비공개 실험의 오답 5건 중 4건이 무관한 이상 신호에 속은 경우. Detector 실험에서 Haiku는 정상 구간 의심의 95%를 장애로 판정해 선별에 실패했고, 학습한 선별 모델은 같은 탐지율에서 오경보를 통계 기준 상향의 절반으로 줄였다 |
 | **Supervisor** | 다음 단계 선택, 진단 모델 승급, 검증 생략, 재진단, 사람 이관 | Sonnet 5.5 | 저렴한 진단과 비싼 진단의 정확도 · 비용 차이(서비스 AC@1 Haiku 0.83 vs Opus 0.93, 비용 약 1/18)를 사례마다 판단할 여지 |
 | **Diagnosis** | 장애 시각과 원인 서비스 찾기, 근거 제시 | Haiku 5.5, Supervisor가 승급하면 Opus 5.5 | 시각 비공개에서 서비스 AC@1 0.93~0.97, 시각 오차 중앙값 8~11초 |
 | **Classifier** (신규) | 지목된 서비스와 시각에서 결함 종류(cpu · mem · disk · delay · loss) 분류 | 판별 모델(scikit-learn 랜덤 포레스트, 과거 장애 사례로 학습한 도구) + Haiku 래퍼 | 에이전트 단독 0.53~0.60(disk · loss 0/6) → 판별 모델 0.87~0.97 |
@@ -37,7 +37,11 @@ Supervisor가 고를 수 있는 행동과 상한(재진단 횟수, 예산)은 **
 | 리포트 | 구조화 결과를 사람이 읽는 글로 정리 | Haiku 5.5 | 정리된 결과를 옮기는 일이라 작은 모델로 충분 |
 
 - 데이터 접근(Collector)은 에이전트가 아니라 **도구**다.
-- Classifier의 Haiku 래퍼는 의문만 표시하고, 최종 종류는 판별 모델을 따른다. 래퍼 전후 정확도를 비교해 확인한다.
+- Classifier의 Haiku 래퍼는 의문만 표시하고, 최종 종류는 판별 모델을 따른다. 정식 평가(2026-11-16, `scripts/run_classifier.py`)에서 이 규칙이 맞음을 확인했다.
+  - 래퍼가 든 대안 종류를 따르면 정확도가 같거나 떨어졌다(Haiku 진단 입력 0.867 → 0.867, Opus 0.967 → 0.933). 대안은 거의 cpu로, LLM의 disk → cpu 편향이 그대로 나타났다.
+  - 의문 표시는 판별 오답 5건 중 3건에 붙었고 정답 85건 중 6건에 잘못 붙었다. 최고 확률 0.7 미만 고정 규칙(3/5, 8/85)과 비슷하다.
+  - 래퍼만 잡은 경우는 "지목된 서비스가 장애 시각에 거의 변하지 않았다"는 입력 오류였다. 판별 오답 4건은 모두 진단이 서비스를 잘못 짚은 사례였으므로, 의문 표시는 Supervisor의 재진단 판단 입력으로 쓴다.
+  - 래퍼 비용은 사례당 약 $0.0005.
 - 용어: 에이전트는 **Classifier**, 그 안의 학습된 분류 모델은 **판별 모델**로 부른다.
 - 판별 모델은 4개 후보 비교로 **랜덤 포레스트**를 골랐다(처음 보는 서비스 0.85). 리포트 설명에는 가장 비슷한 과거 장애 3건을 참고로 덧붙이며, 판단에는 쓰지 않는다.
 
@@ -53,6 +57,22 @@ Supervisor가 고를 수 있는 행동과 상한(재진단 횟수, 예산)은 **
 | 사람 이관 | 판정 불일치, 낮은 확신도 | 리포트에 "검토 필요" 표시 | 항상 사람 승인 전까지 미적용 (L3) |
 
 - 비교를 위해 같은 파이프라인을 **규칙 고정 방식**(항상 Haiku, 항상 Opus)으로도 돌린다. Supervisor의 기여는 이 비교로 측정한다.
+
+구현 (2026-11-16, `src/rca_mas/pipeline.py`, `supervisor.py`):
+- Supervisor는 매 결정마다 지금까지의 기록 전체(진단 · 검증 결과, Classifier 확률과 의문 표시, 이전 결정)를 받아 새로 판단한다. 진단 LLM이 낸 결함 종류는 편향이 커서 보여 주지 않는다.
+- 행동은 `verify` · `rediagnose` · `escalate` · `finalize` 네 가지다. 코드가 상한과 남은 예산으로 허용 목록을 계산해 도구 정의의 enum으로 좁힌다. 검증 생략은 "검증 없이 finalize"로 기록한다.
+  - 추가 진단(재진단 + 승급)은 사례당 2회, 그중 승급은 1회다.
+  - 검증은 아직 검증하지 않은 최신 진단에만 한다.
+  - 사례당 비용 상한은 기본 $0.6이고, 결정 횟수는 8회까지다.
+- `finalize`에서 채택할 답(최신 진단 또는 최신 Verifier 답)과 사람 검토 필요 여부를 정한다. 결함 종류는 채택된 답의 서비스와 시각으로 Classifier가 정한다.
+- 재진단 · 승급 때는 이전 답, Verifier 기각 사유나 Classifier 의문, Supervisor의 확인 사항을 메모로 진단에 전한다.
+- 규칙 고정 방식(`--policy fixed`)은 같은 코드에서 "항상 한 번 검증, 기각되면 Verifier 답 채택"만 한다.
+- 현재 판은 `supervisor-3`이다. 개발용 30건(`results/dev30.json`)에서 1~3판을 비교해 정했고, 판별 규칙은 다음과 같다.
+  - 진단 글과 Classifier의 종류가 달라도 그것만으로는 행동하지 않는다(LLM의 종류 편향).
+  - 함께 변한 서비스는 정상 전파이므로 승급 사유가 아니다.
+  - 서비스나 시각에 구체적인 의심이 있을 때만 검증한다.
+  - Verifier가 기각하면 그 답을 채택하거나, 두 답을 모두 보여 주고 Opus에게 판정을 맡긴다. 기각이 없을 때의 승급에는 이전 답을 알려 주지 않는다.
+  - 판마다 결과와 근거는 [15_implementation_plan.md](../research/aiops/15_implementation_plan.md) Phase 2에 있다.
 
 ---
 
@@ -80,54 +100,76 @@ Supervisor가 고를 수 있는 행동과 상한(재진단 횟수, 예산)은 **
 ```jsonc
 {
   "case_id": "re1-ob-0001",
-  "alert": true,                          // 장애 여부
-  "fault_time": 1692624027,               // 추정 시작 시각 (Unix 초)
-  "suspects": ["productcatalogservice", "checkoutservice"],
-  "signals": [{"metric": "productcatalogservice_latency", "change": "x70", "onset": 1692624027}],
-  "triage": "statistical spike confirmed: sustained latency step, not a periodic burst"
+  "alert_time": 1692624066,               // 경보를 낸 시각 (의심 + 확인 대기 30초)
+  "suspicion_time": 1692624036,           // 통계 점수가 처음 기준을 넘은 시각
+  "fault_time": 1692624025,               // 추정 시작 시각 (Haiku)
+  "suspects": ["productcatalogservice", "recommendationservice"],
+  "signals": ["recommendationservice_latency", "frontend_latency", "checkoutservice_latency"],
+  "probability": 0.91,                    // 선별 모델이 본 장애 확률 (0.3 이상이면 경보)
+  "triage": "filter p=0.91; latency of productcatalogservice callers stepped up and stayed"
 }
 ```
+구현: `src/rca_mas/detector.py`, 평가 `scripts/run_detector.py`, 결과 `results/detector/`.
+- 통계 점수: 지표마다 최근 10초 중앙값이 직전 120초 기준선에서 벗어난 정도(강건 z)를 재고, 서비스별 최댓값이 20을 넘으면 "의심"으로 본다. 처리량(workload)은 평소에도 크게 출렁여 경보 점수에서 빼고 근거로만 쓴다.
+- 선별 모델 특징: 상위 3개 지표의 점수 크기, 30초 뒤에도 벗어나 있는 정도, 변화 배율, 기준 초과 시간 비율, 그 지표가 전에도 튀었던 횟수, 지표 종류, 함께 튄 서비스 · 지표 수.
+- 선별 모델은 시험 · 개발용 집합을 뺀 313개 스트림의 의심 순간 792건(장애 309, 정상 483)으로 학습한다. 기준 0.3은 이 데이터의 5겹 교차검증으로 정했다.
 
 ### 4.2 Diagnosis → Supervisor: `DiagnosisOutput`
 ```jsonc
 {
+  "case_id": "re1-ob-0001",
   "ranks": ["productcatalogservice_latency", "productcatalogservice", "checkoutservice_latency"],
   "fault_time": 1692624027,
-  "confidence": 0.8,
+  "fault_type_guess": "delay",            // 진단 LLM의 추측. 기록만 하고 최종 종류는 Classifier
   "reasoning": "productcatalogservice latency steps first and most (x70); callers rise after it",
-  "model": "claude-haiku-5-5"
+  "model": "claude-haiku-5-5",
+  "stop_reason": "submit"
 }
 ```
+- 진단 프롬프트는 단일 에이전트 조건 (c)와 같게 두어 "진단 단독" 결과와 바로 비교되게 했다. 그래서 LLM이 스스로 매기는 확신도(confidence)는 받지 않는다. Supervisor는 Classifier 확률과 의문 표시, Verifier 판정으로 확신을 판단한다.
 
 ### 4.3 Classifier → Supervisor: `ClassifierOutput`
 ```jsonc
 {
+  "case_id": "re1-ob-0001",
   "service": "productcatalogservice",
-  "fault_type": "delay",
+  "fault_time": 1692624027,
+  "fault_type": "delay",                  // 항상 판별 모델의 답
   "probabilities": {"cpu": 0.02, "mem": 0.01, "disk": 0.03, "delay": 0.86, "loss": 0.08},
-  "similar_cases": ["re1-ob-0027", "re1-ob-0057", "re1-ob-0122"],  // 가장 비슷한 과거 장애 (참고용)
+  "similar_cases": [                      // 판별 모델이 가장 비슷하게 보는 과거 장애 (랜덤 포레스트 근접도)
+    {"case_id": "re1-ob-0027", "fault_type": "delay", "proximity": 0.81}
+  ],
   "flag": null,                           // Haiku 래퍼가 의문을 표시할 때만 사유를 넣음
-  "explanation": "latency x70 with flat CPU and memory matches past delay incidents"
+  "suggested_type": null,                 // 래퍼가 든 대안 (기록만, 판단에 쓰지 않음)
+  "explanation": "latency x70 with flat CPU and memory matches past delay incidents",
+  "model": "random_forest",
+  "wrapper_model": "claude-haiku-5-5"
 }
 ```
+구현: `src/rca_mas/classifier.py`, 스키마 검증은 `src/rca_mas/schemas.py` (Pydantic).
 
 ### 4.4 Verifier → Supervisor: `VerifierOutput`
 ```jsonc
 {
-  "verdict": "support",                   // support | reject
+  "verdict": "support",                   // support | reject (제출 못 하면 null)
   "ranks": ["productcatalogservice_latency", "productcatalogservice"],
   "fault_type": "delay",
   "fault_time": 1692624027,
-  "reasoning": "latency step at 1692624027 confirmed; callers change 5-10 s later"
+  "reasoning": "latency step at 1692624027 confirmed; callers change 5-10 s later",
+  "model": "gpt-6.1-sol"
 }
 ```
+- 파이프라인에서는 Classifier의 종류와 확률을 함께 받는다(`verifier-2`). 종류는 판별 모델이 더 정확하다고 알려 주고 서비스와 시각 확인에 집중하게 한다.
 
 ### 4.5 Supervisor 결정: `SupervisorDecision`
 ```jsonc
 {
-  "action": "finalize",                   // escalate | rediagnose | skip_verifier | verify | finalize
+  "action": "finalize",                   // verify | rediagnose | escalate | finalize
+  "adopt": "diagnosis",                   // finalize일 때: diagnosis | verifier
   "needs_human_review": false,
-  "reason": "Verifier supports the diagnosis and the fault type is high-confidence"
+  "guidance": null,                       // rediagnose · escalate일 때 진단에 전할 확인 사항
+  "reason": "Verifier supports the diagnosis and the fault type is high-confidence",
+  "forced": false                         // LLM이 결정을 못 내 코드가 정했으면 true
 }
 ```
 
@@ -137,11 +179,17 @@ Supervisor가 고를 수 있는 행동과 상한(재진단 횟수, 예산)은 **
   "case_id": "re1-ob-0001",
   "root_cause": {"service": "productcatalogservice", "fault_type": "delay", "fault_time": 1692624027},
   "ranks": ["productcatalogservice_latency", "productcatalogservice", "checkoutservice_latency"],
-  "evidence": ["latency x70 at the root service", "callers changed after it"],
-  "verdict": "support",
-  "needs_human_review": true,             // 사람 승인 전까지 항상 true
-  "trace": ["detector", "diagnosis:haiku", "fault_type", "verifier", "supervisor:finalize"],
-  "cost": {"usd": 0.07, "latency_s": 60}
+  "probabilities": {"delay": 0.86, "loss": 0.08, "...": 0},
+  "similar_cases": [{"case_id": "re1-ob-0027", "fault_type": "delay", "proximity": 0.81}],
+  "verdict": "support",                   // 마지막 Verifier 판정, 검증 생략이면 null
+  "adopted": "diagnosis",
+  "needs_human_review": false,            // Supervisor의 "자세히 검토" 표시
+  "review_reason": "...",
+  "approval": "pending",                  // 사람이 승인 · 반려하기 전까지 pending (L3)
+  "headline": "...", "summary": "...",    // Reporter(Haiku)가 한국어로 작성
+  "evidence": ["..."], "checks": ["승인 전에 확인할 것"],
+  "trace": ["diagnosis:haiku", "classifier", "supervisor:verify", "verifier:support", "classifier", "supervisor:finalize", "reporter"],
+  "cost": {"usd": 0.07, "by_role": {"diagnosis": 0.006, "verifier": 0.05, "...": 0}, "latency_s": 60}
 }
 ```
 
@@ -151,7 +199,7 @@ Supervisor가 고를 수 있는 행동과 상한(재진단 횟수, 예산)은 **
 
 | 대상 | 비교 | 지표 |
 |---|---|---|
-| Detector | 통계 점수만 vs 통계 + Haiku 선별 | 탐지율, **오경보율**, 탐지 지연. 장애 전 정상 구간을 섞어 평가 |
+| Detector | 통계만 / 통계 기준 상향 / 고정 확인 규칙 / Haiku 선별 / 학습한 선별 모델 (+ Haiku 설명) | 탐지율, **오경보율**, 탐지 지연, 시작 시각 오차. 사례의 장애 전 정상 구간(6~8분)을 감시 스트림으로 써서 평가 |
 | 파이프라인 구성 (ablation) | 진단 단독 / + Classifier / + Verifier / 전체 | 서비스 AC@1 · AC@3, 결함 종류 정확도, 둘 다 맞힌 비율 |
 | Supervisor | 전체를 항상 Haiku / 항상 Opus / Supervisor 판단 | 같은 정확도에서의 비용, 비용 대비 정확도 |
 | Verifier | 정정 / 훼손 건수, 오답을 기각한 비율 | GPT 단독 대조군으로 검증 효과와 모델 차이를 분리 |

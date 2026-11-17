@@ -1,0 +1,281 @@
+{
+  "n_train": 343,
+  "wrapper": true,
+  "effort": "high",
+  "wrapper_prompt_version": "classifier-wrapper-1",
+  "inputs": {
+    "oracle": {
+      "n": 30,
+      "accuracy": 1.0,
+      "per_type": {
+        "cpu": 1.0,
+        "mem": 1.0,
+        "disk": 1.0,
+        "delay": 1.0,
+        "loss": 1.0
+      },
+      "service_right": 30,
+      "rule_flags": {
+        "max_prob<0.5": {
+          "flagged": 0,
+          "flag_on_type_wrong": {
+            "n": 0,
+            "of": 0,
+            "rate": null
+          },
+          "flag_on_type_right": {
+            "n": 0,
+            "of": 30,
+            "rate": 0.0
+          },
+          "flag_on_service_wrong": {
+            "n": 0,
+            "of": 0,
+            "rate": null
+          }
+        },
+        "max_prob<0.6": {
+          "flagged": 2,
+          "flag_on_type_wrong": {
+            "n": 0,
+            "of": 0,
+            "rate": null
+          },
+          "flag_on_type_right": {
+            "n": 2,
+            "of": 30,
+            "rate": 0.067
+          },
+          "flag_on_service_wrong": {
+            "n": 0,
+            "of": 0,
+            "rate": null
+          }
+        },
+        "max_prob<0.7": {
+          "flagged": 3,
+          "flag_on_type_wrong": {
+            "n": 0,
+            "of": 0,
+            "rate": null
+          },
+          "flag_on_type_right": {
+            "n": 3,
+            "of": 30,
+            "rate": 0.1
+          },
+          "flag_on_service_wrong": {
+            "n": 0,
+            "of": 0,
+            "rate": null
+          }
+        }
+      },
+      "wrapper": {
+        "flagged": 2,
+        "flag_on_type_wrong": {
+          "n": 0,
+          "of": 0,
+          "rate": null
+        },
+        "flag_on_type_right": {
+          "n": 2,
+          "of": 30,
+          "rate": 0.067
+        },
+        "flag_on_service_wrong": {
+          "n": 0,
+          "of": 0,
+          "rate": null
+        },
+        "suggested": 0,
+        "accuracy_if_override": 1.0,
+        "no_review": 0,
+        "cost_usd": 0.0133,
+        "cost_per_case_usd": 0.00044
+      }
+    },
+    "haiku": {
+      "n": 30,
+      "accuracy": 0.867,
+      "per_type": {
+        "cpu": 0.83,
+        "mem": 1.0,
+        "disk": 0.67,
+        "delay": 0.83,
+        "loss": 1.0
+      },
+      "service_right": 25,
+      "rule_flags": {
+        "max_prob<0.5": {
+          "flagged": 2,
+          "flag_on_type_wrong": {
+            "n": 2,
+            "of": 4,
+            "rate": 0.5
+          },
+          "flag_on_type_right": {
+            "n": 0,
+            "of": 26,
+            "rate": 0.0
+          },
+          "flag_on_service_wrong": {
+            "n": 2,
+            "of": 5,
+            "rate": 0.4
+          }
+        },
+        "max_prob<0.6": {
+          "flagged": 3,
+          "flag_on_type_wrong": {
+            "n": 2,
+            "of": 4,
+            "rate": 0.5
+          },
+          "flag_on_type_right": {
+            "n": 1,
+            "of": 26,
+            "rate": 0.038
+          },
+          "flag_on_service_wrong": {
+            "n": 2,
+            "of": 5,
+            "rate": 0.4
+          }
+        },
+        "max_prob<0.7": {
+          "flagged": 4,
+          "flag_on_type_wrong": {
+            "n": 2,
+            "of": 4,
+            "rate": 0.5
+          },
+          "flag_on_type_right": {
+            "n": 2,
+            "of": 26,
+            "rate": 0.077
+          },
+          "flag_on_service_wrong": {
+            "n": 2,
+            "of": 5,
+            "rate": 0.4
+          }
+        }
+      },
+      "wrapper": {
+        "flagged": 5,
+        "flag_on_type_wrong": {
+          "n": 3,
+          "of": 4,
+          "rate": 0.75
+        },
+        "flag_on_type_right": {
+          "n": 2,
+          "of": 26,
+          "rate": 0.077
+        },
+        "flag_on_service_wrong": {
+          "n": 3,
+          "of": 5,
+          "rate": 0.6
+        },
+        "suggested": 4,
+        "accuracy_if_override": 0.867,
+        "no_review": 0,
+        "cost_usd": 0.0187,
+        "cost_per_case_usd": 0.00062
+      }
+    },
+    "opus": {
+      "n": 30,
+      "accuracy": 0.967,
+      "per_type": {
+        "cpu": 1.0,
+        "mem": 1.0,
+        "disk": 0.83,
+        "delay": 1.0,
+        "loss": 1.0
+      },
+      "service_right": 28,
+      "rule_flags": {
+        "max_prob<0.5": {
+          "flagged": 0,
+          "flag_on_type_wrong": {
+            "n": 0,
+            "of": 1,
+            "rate": 0.0
+          },
+          "flag_on_type_right": {
+            "n": 0,
+            "of": 29,
+            "rate": 0.0
+          },
+          "flag_on_service_wrong": {
+            "n": 0,
+            "of": 2,
+            "rate": 0.0
+          }
+        },
+        "max_prob<0.6": {
+          "flagged": 2,
+          "flag_on_type_wrong": {
+            "n": 0,
+            "of": 1,
+            "rate": 0.0
+          },
+          "flag_on_type_right": {
+            "n": 2,
+            "of": 29,
+            "rate": 0.069
+          },
+          "flag_on_service_wrong": {
+            "n": 0,
+            "of": 2,
+            "rate": 0.0
+          }
+        },
+        "max_prob<0.7": {
+          "flagged": 4,
+          "flag_on_type_wrong": {
+            "n": 1,
+            "of": 1,
+            "rate": 1.0
+          },
+          "flag_on_type_right": {
+            "n": 3,
+            "of": 29,
+            "rate": 0.103
+          },
+          "flag_on_service_wrong": {
+            "n": 1,
+            "of": 2,
+            "rate": 0.5
+          }
+        }
+      },
+      "wrapper": {
+        "flagged": 2,
+        "flag_on_type_wrong": {
+          "n": 0,
+          "of": 1,
+          "rate": 0.0
+        },
+        "flag_on_type_right": {
+          "n": 2,
+          "of": 29,
+          "rate": 0.069
+        },
+        "flag_on_service_wrong": {
+          "n": 0,
+          "of": 2,
+          "rate": 0.0
+        },
+        "suggested": 1,
+        "accuracy_if_override": 0.933,
+        "no_review": 0,
+        "cost_usd": 0.0151,
+        "cost_per_case_usd": 0.0005
+      }
+    }
+  }
+}

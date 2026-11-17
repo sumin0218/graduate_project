@@ -4,6 +4,7 @@
 thinking 블록을 보존해야 하므로 호출하는 쪽은 response.content를 그대로 대화에 붙인다.
 OpenAI도 같은 이유로 response.output을 그대로 이어 붙인다.
 """
+import time
 from pathlib import Path
 
 import anthropic
@@ -29,6 +30,22 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"
 NO_SERVER_FALLBACK = {"claude-haiku-5-5"}
 
 
+# SDK 자체 재시도(5회, 수 초 간격)로 못 넘기는 네트워크 끊김에 대비해 더 길게 기다렸다가 다시 부른다.
+# 파이프라인 사례 하나는 수십 번 호출하므로 한 번의 끊김으로 사례 전체를 잃지 않게 한다.
+NETWORK_ERRORS = (anthropic.APIConnectionError, openai.APIConnectionError)
+NETWORK_WAITS = (30, 60, 120)
+
+
+def with_network_retry(call):
+    for wait in NETWORK_WAITS:
+        try:
+            return call()
+        except NETWORK_ERRORS as e:
+            print(f"network error ({type(e).__name__}), retrying in {wait}s", flush=True)
+            time.sleep(wait)
+    return call()
+
+
 def tool_specs(tools):
     return [{"name": t["name"], "description": t["description"], "input_schema": t["parameters"]}
             for t in tools]
@@ -45,7 +62,7 @@ def make_client():
 
 def create(client, model, effort, system, messages, tools=TOOL_SPECS):
     extra = {} if model in NO_SERVER_FALLBACK else {"betas": [FALLBACK_BETA], "fallbacks": "default"}
-    return client.beta.messages.create(
+    return with_network_retry(lambda: client.beta.messages.create(
         model=model,
         max_tokens=MAX_TOKENS,
         system=system,
@@ -55,7 +72,7 @@ def create(client, model, effort, system, messages, tools=TOOL_SPECS):
         output_config={"effort": effort},
         cache_control={"type": "ephemeral"},
         **extra,
-    )
+    ))
 
 
 def make_openai_client():
@@ -65,14 +82,14 @@ def make_openai_client():
 
 def create_openai(client, model, effort, instructions, items, tools):
     """GPT-6.1 Sol은 도구 호출에 Responses API가 필요하다."""
-    return client.responses.create(
+    return with_network_retry(lambda: client.responses.create(
         model=model,
         instructions=instructions,
         input=items,
         tools=tools,
         reasoning={"effort": effort},
         max_output_tokens=MAX_TOKENS,
-    )
+    ))
 
 
 class OpenAIMeter:

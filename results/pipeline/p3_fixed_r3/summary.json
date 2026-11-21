@@ -1,0 +1,95 @@
+{
+  "config": {
+    "policy": "fixed",
+    "diagnosis_model": "claude-haiku-5-5",
+    "escalation_model": "claude-opus-5-5",
+    "effort": "high",
+    "supervisor_effort": "medium",
+    "supervisor_prompt": "supervisor-3",
+    "escalation_note": "rejection",
+    "max_case_usd": 0.6,
+    "wrapper": true,
+    "report": true
+  },
+  "stopped": null,
+  "n": 90,
+  "pipeline": {
+    "service": {
+      "n": 90,
+      "AC@1": 0.8444444444444444,
+      "AC@3": 0.9333333333333333,
+      "AC@5": 0.9333333333333333,
+      "Avg@5": 0.9111111111111111,
+      "Chance@5": 0.18125936563436565,
+      "Lift@5": 0.7298517454767455
+    },
+    "fault_type": {
+      "n": 90,
+      "type_acc": 0.856,
+      "service_and_type_acc": 0.778,
+      "by_fault": {
+        "cpu": 0.89,
+        "delay": 0.72,
+        "disk": 0.94,
+        "loss": 0.72,
+        "mem": 1.0
+      },
+      "confusion": {
+        "mem->mem": 18,
+        "disk->disk": 17,
+        "cpu->cpu": 16,
+        "delay->delay": 13,
+        "loss->loss": 13,
+        "delay->loss": 5,
+        "loss->delay": 5,
+        "cpu->loss": 2,
+        "disk->loss": 1
+      }
+    },
+    "fault_time": {
+      "n": 90,
+      "median_s": 8.0,
+      "within_30s": 0.9222222222222223,
+      "within_60s": 0.9222222222222223
+    },
+    "cost_per_case_usd": 0.057,
+    "cost_by_role_per_case_usd": {
+      "classifier": 0.0007,
+      "diagnosis": 0.0055,
+      "reporter": 0.0013,
+      "supervisor": 0.0,
+      "verifier": 0.0495
+    },
+    "wall_time_median_s": 66.94999999999999,
+    "actions": {
+      "verified": 90,
+      "verifier_skipped": 0,
+      "rediagnosed": 0,
+      "escalated": 0,
+      "adopted_verifier": 14,
+      "forced_finalize": 0
+    },
+    "human_review": {
+      "flagged": 14,
+      "flag_on_wrong": "3/20",
+      "flag_on_right": "11/70"
+    }
+  },
+  "versus_first_diagnosis": {
+    "first_diagnosis": {
+      "service": 0.822,
+      "type": 0.856,
+      "both": 0.767,
+      "cost_per_case_usd": 0.0061
+    },
+    "final": {
+      "service": 0.844,
+      "type": 0.856,
+      "both": 0.778,
+      "cost_per_case_usd": 0.057
+    },
+    "corrected": 1,
+    "damaged": 0
+  },
+  "baselines": {}
+}

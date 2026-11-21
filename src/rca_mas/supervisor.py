@@ -192,6 +192,13 @@ def decide(client, state, allowed, effort="medium", prompt_version=PROMPT_VERSIO
     return forced_finalize(state, "supervisor gave no valid decision"), meter.as_dict()
 
 
+def direct_decide(client, state, allowed, effort=None, prompt_version=None):
+    """비교용: 검증 없이 첫 진단으로 바로 끝낸다 (진단 + Classifier). Classifier가 의문을 표시하면 사람 검토."""
+    flagged = bool(state["view"]["history"][-1]["classifier"]["flag"])
+    return SupervisorDecision(action="finalize", adopt="diagnosis", needs_human_review=flagged,
+                              reason="direct rule: finalize the first diagnosis"), {"cost_usd": 0.0}
+
+
 def fixed_decide(client, state, allowed, effort=None, prompt_version=None):
     """비교용 규칙 고정 방식: 진단 모델은 고정, 항상 한 번 검증, 기각되면 Verifier 답을 채택한다."""
     if "verify" in allowed and state["last_verifier"] is None:

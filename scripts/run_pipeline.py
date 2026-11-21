@@ -119,7 +119,8 @@ def summarize(preds, answers):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--policy", default="supervisor", choices=["supervisor", "fixed"])
+    ap.add_argument("--policy", default="supervisor", choices=["supervisor", "fixed", "direct"],
+                    help="supervisor: Sonnet 판단 / fixed: 항상 한 번 검증 / direct: 검증 없이 종료")
     ap.add_argument("--diagnosis-model", default=pipeline.HAIKU, choices=[pipeline.HAIKU, pipeline.OPUS])
     ap.add_argument("--subset", default=str(ROOT / "results" / "subset30.json"))
     ap.add_argument("--datasets", nargs="*", default=RE1, choices=RE1)

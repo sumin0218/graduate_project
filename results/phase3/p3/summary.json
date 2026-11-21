@@ -1,0 +1,158 @@
+{
+  "n_cases": 90,
+  "runs": {
+    "fixed": 3,
+    "full": 3,
+    "opus": 1
+  },
+  "table": {
+    "Haiku 진단 단독": {
+      "service": {
+        "mean": 0.8426,
+        "sd": 0.0149
+      },
+      "type": {
+        "mean": 0.5241,
+        "sd": 0.0135
+      },
+      "cost": {
+        "mean": 0.006,
+        "sd": 0.0002
+      },
+      "both": {
+        "mean": 0.4907,
+        "sd": 0.0119
+      },
+      "repeats": 6
+    },
+    "Haiku 진단 + Classifier": {
+      "service": {
+        "mean": 0.8426,
+        "sd": 0.0149
+      },
+      "type": {
+        "mean": 0.8407,
+        "sd": 0.0153
+      },
+      "cost": {
+        "mean": 0.006,
+        "sd": 0.0002
+      },
+      "both": {
+        "mean": 0.7889,
+        "sd": 0.017
+      },
+      "repeats": 6
+    },
+    "+ 항상 검증 (규칙 고정)": {
+      "service": {
+        "mean": 0.8704,
+        "sd": 0.0189
+      },
+      "type": {
+        "mean": 0.8556,
+        "sd": 0.0
+      },
+      "cost": {
+        "mean": 0.0566,
+        "sd": 0.0005
+      },
+      "both": {
+        "mean": 0.8111,
+        "sd": 0.024
+      },
+      "repeats": 3
+    },
+    "전체 구조 (Supervisor)": {
+      "service": {
+        "mean": 0.8852,
+        "sd": 0.0105
+      },
+      "type": {
+        "mean": 0.8556,
+        "sd": 0.0
+      },
+      "cost": {
+        "mean": 0.036,
+        "sd": 0.001
+      },
+      "both": {
+        "mean": 0.8222,
+        "sd": 0.0
+      },
+      "repeats": 3
+    },
+    "Opus 진단 단독": {
+      "service": {
+        "mean": 0.9,
+        "sd": 0.0
+      },
+      "type": {
+        "mean": 0.5889,
+        "sd": 0.0
+      },
+      "cost": {
+        "mean": 0.098,
+        "sd": 0.0
+      },
+      "both": {
+        "mean": 0.5444,
+        "sd": 0.0
+      },
+      "repeats": 1
+    },
+    "Opus 진단 + Classifier": {
+      "service": {
+        "mean": 0.9,
+        "sd": 0.0
+      },
+      "type": {
+        "mean": 0.8778,
+        "sd": 0.0
+      },
+      "cost": {
+        "mean": 0.0992,
+        "sd": 0.0
+      },
+      "both": {
+        "mean": 0.8444,
+        "sd": 0.0
+      },
+      "repeats": 1
+    }
+  },
+  "paired_both_diff": {
+    "Haiku 진단 + Classifier - Haiku 진단 단독": {
+      "diff": 0.2981,
+      "ci95": [
+        0.2,
+        0.3981
+      ]
+    },
+    "전체 구조 (Supervisor) - Haiku 진단 + Classifier": {
+      "diff": 0.0333,
+      "ci95": [
+        0.0093,
+        0.0611
+      ]
+    },
+    "전체 구조 (Supervisor) - + 항상 검증 (규칙 고정)": {
+      "diff": 0.0111,
+      "ci95": [
+        -0.0222,
+        0.0407
+      ]
+    },
+    "전체 구조 (Supervisor) - Opus 진단 + Classifier": {
+      "diff": -0.0222,
+      "ci95": [
+        -0.0704,
+        0.0222
+      ]
+    }
+  },
+  "human_review_full": {
+    "flag_on_wrong": 0.562,
+    "flag_on_right": 0.113
+  }
+}

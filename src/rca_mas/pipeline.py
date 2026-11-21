@@ -30,7 +30,7 @@ REASONING_CHARS = 1200
 
 @dataclass
 class Config:
-    policy: str = "supervisor"          # supervisor | fixed (비교용 규칙 고정 방식)
+    policy: str = "supervisor"          # supervisor | fixed (항상 한 번 검증) | direct (검증 없이 종료)
     diagnosis_model: str = HAIKU
     escalation_model: str = OPUS
     effort: str = "high"                # 진단 · Verifier
@@ -280,6 +280,8 @@ class Case:
             "first_diagnosis": {"ranks": self.attempts[0]["out"].ranks[:5],
                                 "fault_time": self.attempts[0]["out"].fault_time,
                                 "fault_type": self.attempts[0]["cls"].fault_type,
+                                "fault_type_llm": self.attempts[0]["out"].fault_type_guess,  # 진단 단독 비교용
+                                "model": self.attempts[0]["out"].model,
                                 "cost_usd": round(self.first_cost or 0.0, 6)},
             "adopted": adopt,
             "verdict": verdict,
@@ -301,7 +303,8 @@ class Case:
 def run_case(case_dir, clients, fault_model, config=Config()):
     """사례 하나를 끝까지 처리해 (예측, 궤적 기록)을 돌려준다."""
     case = Case(case_dir, config, fault_model, clients)
-    decide = supervisor.decide if config.policy == "supervisor" else supervisor.fixed_decide
+    decide = {"supervisor": supervisor.decide, "fixed": supervisor.fixed_decide,
+              "direct": supervisor.direct_decide}[config.policy]
     case.diagnose(config.diagnosis_model)
     case.first_cost = case.spent
     while True:

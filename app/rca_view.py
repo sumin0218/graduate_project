@@ -132,6 +132,17 @@ def change_sentence(m, before, after):
     return None
 
 
+def llm_vs_model(p):
+    """1차 진단(LLM)이 혼자 말한 장애 유형과 분류 모델 판정을 비교하는 한 줄. LLM 판단이 없으면 None."""
+    llm = (p.get("first_diagnosis") or {}).get("fault_type_llm")
+    kind = p["fault_type"]
+    if llm not in FAULTS or kind not in FAULTS:
+        return None
+    if llm == kind:
+        return f"LLM 단독 판단도 {euro(FAULTS[llm])} 같습니다."
+    return f"LLM 단독 판단은 <b>{FAULTS[llm]}</b>, 분류 모델 판정은 <b>{FAULTS[kind]}</b>입니다."
+
+
 def review_reason(p):
     if p["verdict"] == "reject":
         return "1차 진단과 재검증 결과가 다릅니다."

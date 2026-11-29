@@ -46,7 +46,7 @@ CSS = f"""
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
 <style>
 body, .q-page, .q-layout {{background: {BG} !important; color: {TEXT};
-  font-family: 'IBM Plex Sans KR', 'Malgun Gothic', sans-serif;}}
+  font-family: 'IBM Plex Sans KR', 'Malgun Gothic', sans-serif; word-break: keep-all;}}
 .q-drawer {{background: {PANEL} !important; border-right: 1px solid {LINE};}}
 .brand {{font-size: 20px; font-weight: 700; color: {TEXT};}}
 .brand-sub {{font-size: 12.5px; color: {MUTED};}}
@@ -355,6 +355,9 @@ def build_page():
                     same = sum(s["fault_type"] == kind for s in similar)
                     ui.html(f'<div class="say">유사한 과거 장애 {len(similar)}건 중 {same}건이 '
                             f'{rv.ida(rv.FAULTS[kind])}.</div>', sanitize=False)
+                compare = rv.llm_vs_model(p)
+                if compare:
+                    ui.html(f'<div class="say">{compare}</div>', sanitize=False)
 
         ui.html(f'<div class="q">{rv.short(root)} 서비스 지표 변화</div>'
                 '<div class="qs">점선은 추정 장애 시작 시점입니다.</div>', sanitize=False)

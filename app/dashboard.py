@@ -23,7 +23,7 @@ from RCAEval.benchmark.scoring import to_service  # noqa: E402
 from rca_mas import classifier  # noqa: E402
 from rca_mas.blind import BlindToolkit  # noqa: E402
 from rca_view import (  # noqa: E402
-    DATASETS, SYSTEMS, FAULTS, METRIC_NAME, STEPS, TEXT, SOFT, MUTED, FAINT, LINE, WARN, GOOD, load_preds_dir, iga, ida, euro, short, clock, readable, top_service, changes, change_sentence, review_reason, propagation, fig_propagation, fig_types, fig_metrics)
+    DATASETS, SYSTEMS, FAULTS, METRIC_NAME, STEPS, TEXT, SOFT, MUTED, FAINT, LINE, WARN, GOOD, load_preds_dir, iga, ida, euro, short, clock, readable, top_service, changes, change_sentence, review_reason, llm_vs_model, propagation, fig_propagation, fig_types, fig_metrics)
 
 RUN = "p3_full_r1"
 VIEWS = ["장애 분석", "장애 목록"]
@@ -31,7 +31,7 @@ VIEWS = ["장애 분석", "장애 목록"]
 st.set_page_config(page_title="RCA 대시보드", layout="wide")
 st.markdown(f"""
 <style>
-.block-container {{padding-top: 3.8rem; max-width: 1280px;}}
+.block-container {{padding-top: 3.8rem; max-width: 1280px; word-break: keep-all;}}
 .eyebrow {{font-size: 13px; color: {MUTED}; letter-spacing: .02em; margin: 0;}}
 .title {{font-size: 30px; font-weight: 700; color: {TEXT}; margin: 2px 0 6px; line-height: 1.25;}}
 .lede {{font-size: 16px; color: {SOFT}; margin: 0;}}
@@ -124,6 +124,9 @@ def view_detail(case_id, p):
             same = sum(s["fault_type"] == kind for s in similar)
             st.markdown(f'<div class="say">유사한 과거 장애 {len(similar)}건 중 {same}건이 '
                         f'{ida(FAULTS[kind])}.</div>', unsafe_allow_html=True)
+        compare = llm_vs_model(p)
+        if compare:
+            st.markdown(f'<div class="say">{compare}</div>', unsafe_allow_html=True)
 
     st.markdown(f'<div class="q">{short(root)} 서비스 지표 변화</div>'
                 '<div class="qs">점선은 추정 장애 시작 시점입니다.</div>', unsafe_allow_html=True)

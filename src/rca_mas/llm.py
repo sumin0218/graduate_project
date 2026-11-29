@@ -4,6 +4,7 @@
 thinking 블록을 보존해야 하므로 호출하는 쪽은 response.content를 그대로 대화에 붙인다.
 OpenAI도 같은 이유로 response.output을 그대로 이어 붙인다.
 """
+import os
 import time
 from pathlib import Path
 
@@ -13,7 +14,8 @@ from dotenv import load_dotenv
 
 from RCAEval.agent.toolkit import TOOLS
 
-ROOT = Path(__file__).resolve().parents[2]
+# 데이터 루트(agent_tasks/, results/). 데스크톱 앱(exe)은 묶음 데이터 폴더를 RCA_ROOT로 넘긴다
+ROOT = Path(os.environ.get("RCA_ROOT") or Path(__file__).resolve().parents[2])
 MAX_TOKENS = 16000
 
 # 100만 토큰당 달러. cache_write는 5분 TTL 기준 (입력가의 1.25배)

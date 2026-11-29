@@ -13,6 +13,7 @@
   .venv/Scripts/python scripts/run_pipeline.py --limit 1 --name smoke
   .venv/Scripts/python scripts/run_pipeline.py --name supervisor_re1 --workers 4
   .venv/Scripts/python scripts/run_pipeline.py --policy fixed --name fixed_haiku_re1
+  .venv/Scripts/python scripts/run_pipeline.py --policy gated --name gated_re1   (최종 구조)
 """
 import argparse
 import json
@@ -119,8 +120,10 @@ def summarize(preds, answers):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--policy", default="supervisor", choices=["supervisor", "fixed", "direct"],
-                    help="supervisor: Sonnet 판단 / fixed: 항상 한 번 검증 / direct: 검증 없이 종료")
+    ap.add_argument("--policy", default="supervisor", choices=["supervisor", "gated", "fixed", "direct"],
+                    help="supervisor: Sonnet 판단 / gated: 확실한 사례는 규칙으로 끝내고 나머지만 Sonnet (최종 구조) / "
+                         "fixed: 항상 한 번 검증 / direct: 검증 없이 종료")
+    ap.add_argument("--gate", type=float, default=pipeline.supervisor.GATE, help="gated 정책의 관문 확률")
     ap.add_argument("--diagnosis-model", default=pipeline.HAIKU, choices=[pipeline.HAIKU, pipeline.OPUS])
     ap.add_argument("--subset", default=str(ROOT / "results" / "subset30.json"))
     ap.add_argument("--datasets", nargs="*", default=RE1, choices=RE1)
@@ -149,7 +152,8 @@ def main():
     config = pipeline.Config(policy=args.policy, diagnosis_model=args.diagnosis_model,
                              supervisor_effort=args.supervisor_effort, supervisor_prompt=args.supervisor_prompt,
                              escalation_note=args.escalation_note,
-                             max_case_usd=args.max_case_usd, wrapper=not args.no_wrapper, report=not args.no_report)
+                             max_case_usd=args.max_case_usd, gate=args.gate,
+                             wrapper=not args.no_wrapper, report=not args.no_report)
     clients = pipeline.Clients(llm.make_client(), llm.make_openai_client())
 
     out_dir = ROOT / "results" / "pipeline" / args.name

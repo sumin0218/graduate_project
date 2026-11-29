@@ -1,0 +1,30 @@
+# RCA 대시보드 (app/dashboard.py) 설정. 저장소 루트에서 실행할 때 읽힌다.
+[server]
+address = "localhost"   # 이 컴퓨터에서만 접속 (외부 공개 안 함)
+headless = true
+
+[client]
+toolbarMode = "viewer"  # 배포 버튼 등 개발용 메뉴 숨김
+
+[browser]
+gatherUsageStats = false
+
+# 어두운 관제 화면. 색은 역할로만 쓴다: 파랑 = 데이터와 답, 주황 = 경고, 초록 = 정상 처리
+[theme]
+base = "dark"
+primaryColor = "#5B9BEA"
+backgroundColor = "#0E1116"
+secondaryBackgroundColor = "#161B22"
+textColor = "#E6EAF0"
+borderColor = "#262D36"
+dataframeBorderColor = "#262D36"
+dataframeHeaderBackgroundColor = "#161B22"
+linkColor = "#8FBFFF"
+baseRadius = "0.375rem"
+buttonRadius = "0.375rem"
+showSidebarBorder = true
+font = "IBM Plex Sans KR:https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap, Malgun Gothic, sans-serif"
+codeFont = "IBM Plex Mono:https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap, monospace"
+
+[theme.sidebar]
+backgroundColor = "#12161C"

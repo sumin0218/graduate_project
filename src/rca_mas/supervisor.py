@@ -4,6 +4,7 @@ LLM은 코드가 허용한 행동 중 하나만 고를 수 있다. 횟수 상한
 허용 목록으로 넘기고, 여기서는 그 목록을 도구 정의의 enum으로 좁힌다.
 매 결정은 지금까지의 상태 전체를 받아 새로 판단한다 (대화를 이어 가지 않는다).
 비교용 고정 규칙(fixed_decide)도 같은 인터페이스로 둔다.
+gated_decide는 확실한 사례를 규칙으로 먼저 끝내고 나머지만 Supervisor에게 넘긴다 (최종 구조).
 """
 import json
 
@@ -13,6 +14,9 @@ from rca_mas.schemas import SupervisorDecision
 MODEL = "claude-sonnet-5-5"
 PROMPT_VERSION = "supervisor-3"
 NUDGE = "Call decide now."
+# 규칙 관문 기준 (gated 정책). eval90을 보기 전에 정한 기준으로 dev30 · test30 Supervisor 기록에서 골랐다:
+# 후보 0.6 · 0.7 · 0.8 · 0.9 중 관문이 정정이나 오답 검토 표시를 하나도 잃지 않는 가장 낮은 값 (scripts/simulate_rules.py)
+GATE = 0.9
 
 # supervisor-1: 첫 전체 실행(시험 30건)에 쓴 판. 재현과 비교를 위해 남긴다
 SYSTEM_V1 = """You are the supervisor of a root cause analysis team for microservice incidents. You do \
@@ -197,6 +201,20 @@ def direct_decide(client, state, allowed, effort=None, prompt_version=None):
     flagged = bool(state["view"]["history"][-1]["classifier"]["flag"])
     return SupervisorDecision(action="finalize", adopt="diagnosis", needs_human_review=flagged,
                               reason="direct rule: finalize the first diagnosis"), {"cost_usd": 0.0}
+
+
+def gated_decide(client, state, allowed, effort="medium", prompt_version=PROMPT_VERSION, gate=GATE):
+    """규칙 관문 + Supervisor: 첫 진단이 제출됐고 Classifier가 확신하며(최고 확률 >= gate) 의문 표시가 없으면
+    Sonnet을 부르지 않고 첫 진단으로 끝낸다. 나머지 사례와 그 뒤의 모든 결정은 Supervisor가 한다."""
+    history = state["view"]["history"]
+    if len(history) == 1:
+        first = history[0]
+        cls = first["classifier"]
+        if first["submitted"] and cls["top_probability"] >= gate and not cls["flag"]:
+            return SupervisorDecision(action="finalize", adopt="diagnosis", needs_human_review=False,
+                                      reason=f"gate: classifier confident ({cls['top_probability']:.2f}) "
+                                             "without a flag"), {"cost_usd": 0.0}
+    return decide(client, state, allowed, effort, prompt_version)
 
 
 def fixed_decide(client, state, allowed, effort=None, prompt_version=None):

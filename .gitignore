@@ -19,3 +19,7 @@ data/
 RE1-OB.zip
 # rcaeval-agent export 결과 (data/ 하드링크 + 정답 파일)
 agent_tasks/
+
+# 데스크톱 앱 빌드 결과 (scripts/build_desktop.py)
+build/
+dist/

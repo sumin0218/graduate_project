@@ -12,6 +12,7 @@ Supervisor가 다음 행동을 고르고, 상한은 여기서 강제한다.
 import json
 import time
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 
 from RCAEval.benchmark.scoring import to_service
@@ -30,7 +31,7 @@ REASONING_CHARS = 1200
 
 @dataclass
 class Config:
-    policy: str = "supervisor"          # supervisor | fixed (항상 한 번 검증) | direct (검증 없이 종료)
+    policy: str = "supervisor"          # supervisor | gated (규칙 관문 + Supervisor, 최종 구조) | fixed (항상 한 번 검증) | direct (검증 없이 종료)
     diagnosis_model: str = HAIKU
     escalation_model: str = OPUS
     effort: str = "high"                # 진단 · Verifier
@@ -38,6 +39,7 @@ class Config:
     supervisor_prompt: str = supervisor.PROMPT_VERSION
     escalation_note: str = None          # full | guidance | rejection. None이면 프롬프트 판의 기본값
     max_case_usd: float = 0.6
+    gate: float = supervisor.GATE        # gated 정책의 관문: 첫 진단 Classifier 최고 확률 기준
 
     def __post_init__(self):
         self.escalation_note = self.escalation_note or supervisor.ESCALATION_NOTES.get(self.supervisor_prompt, "full")
@@ -275,7 +277,7 @@ class Case:
             "model": "pipeline",
             "policy": self.config.policy,
             "diagnosis_models": [a["out"].model for a in self.attempts if a["role"] == "diagnosis"],
-            "supervisor_prompt": self.config.supervisor_prompt if self.config.policy == "supervisor" else None,
+            "supervisor_prompt": self.config.supervisor_prompt if self.config.policy in ("supervisor", "gated") else None,
             # 같은 실행의 첫 진단 + Classifier 결과: Supervisor 이후 단계가 없었다면 낼 답 (대조군)
             "first_diagnosis": {"ranks": self.attempts[0]["out"].ranks[:5],
                                 "fault_time": self.attempts[0]["out"].fault_time,
@@ -303,8 +305,8 @@ class Case:
 def run_case(case_dir, clients, fault_model, config=Config()):
     """사례 하나를 끝까지 처리해 (예측, 궤적 기록)을 돌려준다."""
     case = Case(case_dir, config, fault_model, clients)
-    decide = {"supervisor": supervisor.decide, "fixed": supervisor.fixed_decide,
-              "direct": supervisor.direct_decide}[config.policy]
+    decide = {"supervisor": supervisor.decide, "gated": partial(supervisor.gated_decide, gate=config.gate),
+              "fixed": supervisor.fixed_decide, "direct": supervisor.direct_decide}[config.policy]
     case.diagnose(config.diagnosis_model)
     case.first_cost = case.spent
     while True:

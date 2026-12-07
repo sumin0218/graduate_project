@@ -82,7 +82,8 @@ def fig_architecture():
     box(ax, X, y[5], 1.5, 0.5, "⑤ Supervisor", "검증 · 재진단 · 승급", two_lines=True)
     box(ax, 1.75, y[5], 1.25, 0.5, "독립 검증", "다른 회사 LLM", two_lines=True)
     box(ax, X, y[6], W, H, "⑥ 보고 · 사람 승인", "근거를 보고 승인 · 반려")
-    for a, b in ((1, 2), (2, 3), (3, 4)):
+    arrow(ax, mid, y[1], mid, y[2] + H, "경보 → 운영자가 분석 시작")
+    for a, b in ((2, 3), (3, 4)):
         arrow(ax, mid, y[a], mid, y[b] + H)
     arrow(ax, 0.77, y[4], 0.77, y[5] + 0.5, "그 외 사례")
     arrow(ax, 1.52, y[5] + 0.25, 1.75, y[5] + 0.25, both=True)
@@ -151,13 +152,43 @@ def fig_by_type():
     return {k: (round(alone[k], 3), round(ours[k], 3), n[k]) for k in keys}
 
 
+# 앱 화면에서 잘라 낼 영역과 핵심 위치 (원본 화면 좌표 x0, y0, x1, y1). 번호의 뜻은 보고서 그림 설명에 적는다.
+# 번호 표시는 상자 오른쪽 위 안쪽(빈 곳)에, "left"이면 상자 왼쪽 바깥에 둔다.
+APP_CROPS = {
+    "app_monitor": ((585, 55, 2135, 1195), [
+        ((600, 380, 2095, 935), "1", "inside"),      # 서비스별 변화와 의심 기준
+        ((592, 968, 2124, 1190), "2", "inside"),     # 경보와 원인 분석 시작
+    ]),
+    "app_analysis": ((585, 55, 2135, 990), [
+        ((592, 262, 2124, 418), "1", "inside"),      # 최종 판정
+        ((1820, 132, 2130, 200), "2", "left"),       # 승인 · 반려
+        ((592, 465, 1480, 985), "3", "inside"),      # 근거: 서비스별 이상 발생 순서
+        ((1525, 465, 2105, 985), "4", "inside"),     # 결함 유형 확률
+    ]),
+}
+MARK = (255, 176, 32)   # 어두운 화면에서 잘 보이는 주황
+
+
 def crop_app():
-    """앱 화면(presentation/week13)에서 왼쪽 사례 목록을 빼고 핵심 영역만 남긴다 (한 단 폭에서도 읽히게)."""
-    from PIL import Image
+    """앱 화면에서 왼쪽 사례 목록을 빼고 핵심 영역만 남긴 뒤, 핵심 위치에 얇은 테두리와 번호를 단다."""
+    from PIL import Image, ImageDraw, ImageFont
     src = ROOT / "presentation" / "week13"
-    # 감시: 제목 · 서비스별 변화 그래프 · 경보 상자 / 분석: 판정 · 승인 · 반려 버튼 · 근거 그래프 · 유형 분류
-    for name, box in (("app_monitor", (585, 55, 2135, 1195)), ("app_analysis", (585, 55, 2135, 990))):
-        Image.open(src / f"{name}.png").crop(box).save(OUT / f"final_{name}.png")
+    font = ImageFont.truetype("malgunbd.ttf", 46)
+    r = 32
+    for name, (crop, marks) in APP_CROPS.items():
+        image = Image.open(src / f"{name}.png").convert("RGB").crop(crop)
+        draw = ImageDraw.Draw(image)
+        ox, oy = crop[0], crop[1]
+        for (x0, y0, x1, y1), number, where in marks:
+            box = (x0 - ox, y0 - oy, x1 - ox, y1 - oy)
+            draw.rounded_rectangle(box, radius=10, outline=MARK, width=4)
+            if where == "left":
+                cx, cy = box[0] - r - 10, (box[1] + box[3]) / 2
+            else:
+                cx, cy = box[2] - r - 14, box[1] + r + 14
+            draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=MARK)
+            draw.text((cx, cy), number, font=font, fill=(20, 20, 20), anchor="mm")
+        image.save(OUT / f"final_{name}.png")
 
 
 def main():

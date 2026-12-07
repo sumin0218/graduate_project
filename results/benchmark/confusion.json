@@ -1,0 +1,29 @@
+{
+  "standard": {
+    "errors": 21,
+    "delay_loss": 15,
+    "pairs": {
+      "loss->delay": 8,
+      "delay->loss": 7,
+      "cpu->disk": 3,
+      "mem->delay": 1,
+      "cpu->loss": 1,
+      "disk->cpu": 1
+    }
+  },
+  "blind_final": {
+    "errors": 39,
+    "delay_loss": 21,
+    "pairs": {
+      "delay->loss": 12,
+      "loss->delay": 9,
+      "disk->loss": 5,
+      "cpu->loss": 4,
+      "cpu->disk": 4,
+      "loss->disk": 2,
+      "mem->delay": 1,
+      "mem->disk": 1,
+      "disk->cpu": 1
+    }
+  }
+}

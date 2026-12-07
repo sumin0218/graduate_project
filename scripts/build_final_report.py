@@ -38,6 +38,7 @@ FONT_EN = "Times New Roman"  # 영문 · 숫자
 BODY, SMALL = 9.5, 9.0
 BODY_ALIGN = WD_ALIGN_PARAGRAPH.LEFT   # 왼쪽 정렬: 양쪽 정렬은 좁은 단에서 단어 사이가 들쭉날쭉 벌어진다
 # 간격 체계 (pt): 줄 간격은 고정, 문단 · 제목 · 그림 · 표 앞뒤 간격도 아래 값만 쓴다
+LINE_REF = 12                           # 참고문헌 줄 간격
 LINE_BODY, LINE_SMALL = 13.5, 12.5        # 본문 9.5pt / 캡션 · 표 · 참고문헌 9pt의 고정 줄 간격
 PARA_AFTER = 3                          # 본문 문단 뒤
 H1_SIZE, H1_BEFORE, H1_AFTER = 11.5, 14, 6   # 장 제목 (1. 서론)
@@ -95,11 +96,40 @@ def para(doc, text="", size=BODY, bold=False, align=WD_ALIGN_PARAGRAPH.JUSTIFY, 
         pf.left_indent = Mm(left)
     if right is not None:
         pf.right_indent = Mm(right)
-    # **굵게** 처리
-    for i, piece in enumerate(re.split(r"\*\*", text)):
-        if piece:
-            set_font(p.add_run(piece), size, bold or (i % 2 == 1))
+    add_text(p, text, size, bold)
     return p
+
+
+URL = re.compile(r"https?://[^\s)]+")
+
+
+def add_hyperlink(p, url, size, bold):
+    """클릭 가능한 외부 링크 (PDF에서도 링크로 남는다)."""
+    r_id = p.part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink",
+                            is_external=True)
+    link = OxmlElement("w:hyperlink")
+    link.set(qn("r:id"), r_id)
+    run = p.add_run(url)
+    set_font(run, size, bold, color="1F4E9E")
+    run.font.underline = True
+    link.append(run._r)
+    p._p.append(link)
+
+
+def add_text(p, text, size, bold=False):
+    """**굵게**와 URL(링크)을 처리해 문단에 글자를 붙인다."""
+    for i, piece in enumerate(re.split(r"\*\*", text)):
+        if not piece:
+            continue
+        strong = bold or (i % 2 == 1)
+        pos = 0
+        for m in URL.finditer(piece):
+            if m.start() > pos:
+                set_font(p.add_run(piece[pos:m.start()]), size, strong)
+            add_hyperlink(p, m.group(0), size, strong)
+            pos = m.end()
+        if pos < len(piece):
+            set_font(p.add_run(piece[pos:]), size, strong)
 
 
 def set_columns(section, num, space_mm=6):
@@ -141,7 +171,7 @@ def cell_margins(table, mm=1.0):
     tblPr.append(mar)
 
 
-def add_table(doc, rows, widths=None):
+def add_table(doc, rows, widths=None, note=None):
     """widths: 열 너비(mm) 목록. 없으면 첫 열을 넓게 하고 나머지를 같게 나눈다."""
     ncols = len(rows[0])
     table = doc.add_table(rows=len(rows), cols=ncols)
@@ -163,7 +193,7 @@ def add_table(doc, rows, widths=None):
             cell.width = Mm(widths[c])
             cell.paragraphs[0].text = ""
             p = cell.paragraphs[0]
-            p.paragraph_format.keep_with_next = r < len(rows) - 1
+            p.paragraph_format.keep_with_next = r < len(rows) - 1 or note is not None
             p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT if c == 0 else WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.space_after = Pt(0)
             p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.EXACTLY
@@ -174,7 +204,11 @@ def add_table(doc, rows, widths=None):
                     set_font(p.add_run(piece), SMALL, r == 0 or i % 2 == 1)
             if r == 0:
                 shade(cell, "EEF1F5")
-    para(doc, "", size=4, after=0, exact=FLOAT_AFTER)   # 표 뒤 간격 (그림 캡션 뒤와 같게)
+    if note:   # 표 주석은 표와 같은 단 · 쪽에 붙인다
+        para(doc, note, SMALL, False, WD_ALIGN_PARAGRAPH.LEFT, before=2, after=FLOAT_AFTER,
+             exact=LINE_SMALL).paragraph_format.keep_together = True
+    else:
+        para(doc, "", size=4, after=0, exact=FLOAT_AFTER)   # 표 뒤 간격 (그림 캡션 뒤와 같게)
 
 
 def parse(text):
@@ -211,7 +245,11 @@ def parse(text):
                     rows.append(cells)
                 i += 1
             widths = [float(x) for x in m.group(2).split(",")] if m.group(2) else None
-            blocks.append(("tbl", (m.group(3), m.group(1), rows, widths)))
+            note = None
+            if i < len(lines) and lines[i].strip().startswith("주:"):
+                note = lines[i].strip()
+                i += 1
+            blocks.append(("tbl", (m.group(3), m.group(1), rows, widths, note)))
             continue
         elif re.match(r"\[\d+\]", ln.strip()):
             flush()
@@ -235,13 +273,30 @@ def number_labels(blocks):
     return labels
 
 
+JOSA = {"은": ("은", "는"), "는": ("은", "는"), "이": ("이", "가"), "가": ("이", "가"), "을": ("을", "를"),
+        "를": ("을", "를"), "과": ("과", "와"), "와": ("과", "와")}
+
+
+def josa(number, particle):
+    """숫자를 읽었을 때 받침에 맞는 조사. 받침 있음: 0 1 3 6 7 8 (영 일 삼 육 칠 팔), ㄹ 받침: 1 7 8."""
+    last = number[-1]
+    has_final = last in "013678"
+    if particle in ("으로", "로"):
+        return "으로" if has_final and last not in "178" else "로"
+    with_final, without_final = JOSA[particle]
+    return with_final if has_final else without_final
+
+
 def resolve(text, labels):
+    """@fig:id · @tbl:id를 "그림 n" · "표 n"으로 바꾸고, 바로 뒤 조사를 번호에 맞게 고친다."""
     def sub(m):
-        key = m.group(1)
+        key, particle = m.group(1), m.group(2)
         if key not in labels:
             raise KeyError(f"unknown label @{key}")
-        return labels[key]
-    return re.sub(r"@((?:fig|tbl):[A-Za-z0-9_]+)", sub, text)   # 라벨은 영문 · 숫자만 (뒤에 붙는 조사 제외)
+        name = labels[key]
+        return name + (josa(name, particle) if particle else "")
+    # 라벨은 영문 · 숫자만. 조사는 뒤에 한글이 더 붙지 않을 때만 (예: "이다"의 "이"는 건드리지 않음)
+    return re.sub(r"@((?:fig|tbl):[A-Za-z0-9_]+)(?:(으로|은|는|이|가|을|를|과|와|로)(?![가-힣]))?", sub, text)
 
 
 def build():
@@ -299,13 +354,14 @@ def build():
             para(doc, f"{labels['fig:' + label]}. {resolve(caption, labels)}", SMALL, False,
                  WD_ALIGN_PARAGRAPH.CENTER, after=FLOAT_AFTER, exact=LINE_SMALL)
         elif kind == "tbl":
-            caption, label, rows, widths = content
+            caption, label, rows, widths, note = content
             cap = para(doc, f"{labels['tbl:' + label]}. {resolve(caption, labels)}", SMALL, False,
                        WD_ALIGN_PARAGRAPH.CENTER, before=FLOAT_BEFORE, after=3, exact=LINE_SMALL)
             cap.paragraph_format.keep_with_next = True
-            add_table(doc, [[resolve(c, labels) for c in row] for row in rows], widths)
+            add_table(doc, [[resolve(c, labels) for c in row] for row in rows], widths,
+                      resolve(note, labels) if note else None)
         elif kind == "ref":
-            para(doc, content, SMALL, False, WD_ALIGN_PARAGRAPH.LEFT, after=2, hanging=14, exact=LINE_SMALL)
+            para(doc, content, SMALL, False, WD_ALIGN_PARAGRAPH.LEFT, after=1.5, hanging=14, exact=LINE_REF)
     doc.save(OUT)
     print(f"wrote {OUT} ({sum(k == 'fig' for k, _ in blocks)} figures, {sum(k == 'tbl' for k, _ in blocks)} tables)")
 

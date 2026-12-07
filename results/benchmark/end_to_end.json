@@ -1,0 +1,18 @@
+{
+  "n": 373,
+  "detected": 335,
+  "detected_rate": 0.898,
+  "joint_given_detected": 0.86,
+  "joint_overall_missed_as_wrong": 0.772,
+  "joint_missed_cases": 0.737,
+  "detection_rate_by_fault": {
+    "cpu": 0.85,
+    "delay": 0.95,
+    "disk": 0.91,
+    "loss": 0.81,
+    "mem": 0.97
+  },
+  "alert_delay_median_s": 48.0,
+  "diagnosis_time_median_s": 25.9,
+  "note": "진단은 주입 뒤 2.6~10분(중앙값 3.8분) 데이터가 든 관측 구간에서 했다. 경보 직후 데이터만으로 진단한 값이 아니다."
+}

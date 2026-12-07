@@ -6,7 +6,7 @@
                        묶음 i의 스트림은 나머지 네 묶음의 의심 순간으로만 학습한 모델로 판단한다.
 시작 시각은 경보 지표의 변화 시작점으로 추정한다(Haiku 설명은 쓰지 않음).
 의심 순간 표는 계산이 느려 results/detector/filter_all.csv로 캐시한다.
-출력: results/benchmark/detector.json, results/benchmark/detector.md
+출력: results/benchmark/detector.json, detector.md, detector_cases.jsonl (사례별)
 실행: .venv/Scripts/python scripts/bench_detector.py
 """
 import json
@@ -55,6 +55,11 @@ def main():
     report = {name: summarize(r) for name, r in rows.items()}
     out = ROOT / "results" / "benchmark"
     (out / "detector.json").write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    # 사례별 결과: 감지 → 진단 전체 흐름 분석(scripts/end_to_end.py)에 쓴다
+    with open(out / "detector_cases.jsonl", "w", encoding="utf-8") as f:
+        for name, r in rows.items():
+            for row in r:
+                f.write(json.dumps({"method": name, **row}, ensure_ascii=False, default=float) + "\n")
     lines = [f"RE1 {len(cases)} 스트림 · 정상 구간 합계 {report['통계 (기준 20)']['normal_hours']}시간 · 학습 선별 모델은 5겹 분할", "",
              "| 방식 | 오경보 난 스트림 | 시간당 오경보 | 탐지율 | 탐지 지연 중앙값 | 시작 시각 오차 중앙값 |",
              "|---|---|---|---|---|---|"]

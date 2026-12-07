@@ -25,7 +25,7 @@ from pathlib import Path
 import docx
 from docx.enum.section import WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Mm, Pt, RGBColor
@@ -36,14 +36,21 @@ OUT = ROOT / "reports" / "최종보고서.docx"
 FONT_KO = "바탕"             # 국문: 바탕체 (양식 권장: 바탕 · 신명조 · KoPub바탕)
 FONT_EN = "Times New Roman"  # 영문 · 숫자
 BODY, SMALL = 9.5, 9.0
+BODY_ALIGN = WD_ALIGN_PARAGRAPH.LEFT   # 왼쪽 정렬: 양쪽 정렬은 좁은 단에서 단어 사이가 들쭉날쭉 벌어진다
+# 간격 체계 (pt): 줄 간격은 고정, 문단 · 제목 · 그림 · 표 앞뒤 간격도 아래 값만 쓴다
+LINE_BODY, LINE_SMALL = 13.5, 12.5        # 본문 9.5pt / 캡션 · 표 · 참고문헌 9pt의 고정 줄 간격
+PARA_AFTER = 3                          # 본문 문단 뒤
+H1_SIZE, H1_BEFORE, H1_AFTER = 11.5, 14, 6   # 장 제목 (1. 서론)
+H2_SIZE, H2_BEFORE, H2_AFTER = 10, 9, 4      # 절 제목 (1.1 ...)
+FLOAT_BEFORE, FLOAT_AFTER = 8, 10       # 그림 · 표 덩어리 앞뒤
 
-TITLE_KO = ["역할 분리형 멀티에이전트 기반 장애 근본 원인 분석:", "장애 감지부터 결함 종류 판별, 사람 승인까지"]
-AUTHORS_KO = "손수민ᴼ  ·  허의남"
+TITLE_KO = ["역할 분리형 멀티에이전트 기반 장애 근본 원인 분석:", "장애 감지부터 결함 유형 판별, 사람 승인까지"]
+AUTHORS_KO = "손수민ᴼ · 허의남"
 AFFIL_KO = "경희대학교 컴퓨터공학과"
 EMAILS = "sumin0218@khu.ac.kr · johnhuh@khu.ac.kr"
 TITLE_EN = ["A Role-Separated Multi-Agent System for Microservice Root Cause Analysis:",
             "From Failure Detection to Fault-Type Classification and Human Approval"]
-AUTHORS_EN = "Sumin Sohn ᴼ · Eui-Nam Huh"
+AUTHORS_EN = "Sumin Sohnᴼ · Eui-Nam Huh"
 AFFIL_EN = "School of Computing, Kyung Hee University"
 
 
@@ -57,13 +64,29 @@ def set_font(run, size=BODY, bold=None, color=None):
         run.font.color.rgb = RGBColor.from_string(color)
 
 
+def east_asian_spacing(p):
+    """한글 · 영문 · 숫자 사이에 Word가 자동으로 넣는 공백을 끈다 (띄어쓰기 간격이 들쭉날쭉해지는 원인).
+    w:wordWrap=0(단어 중간 줄바꿈)은 영문 단어까지 쪼개므로 쓰지 않는다."""
+    pPr = p._p.get_or_add_pPr()
+    for tag, val in (("w:autoSpaceDE", "0"), ("w:autoSpaceDN", "0")):
+        el = OxmlElement(tag)
+        el.set(qn("w:val"), val)
+        pPr.append(el)
+
+
 def para(doc, text="", size=BODY, bold=False, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent=None, before=0, after=2,
-         hanging=None, left=None, right=None):
+         hanging=None, left=None, right=None, exact=None):
+    """exact: 줄 간격(pt)을 고정한다. 한글(바탕)과 영문(Times)이 섞인 줄도 높이가 같아진다."""
     p = doc.add_paragraph()
     pf = p.paragraph_format
     pf.alignment = align
-    pf.line_spacing = 1.0
+    if exact:
+        pf.line_spacing_rule = WD_LINE_SPACING.EXACTLY
+        pf.line_spacing = Pt(exact)
+    else:
+        pf.line_spacing = 1.0
     pf.space_before, pf.space_after = Pt(before), Pt(after)
+    east_asian_spacing(p)
     if indent is not None:
         pf.first_line_indent = Pt(indent)
     if hanging is not None:
@@ -143,12 +166,15 @@ def add_table(doc, rows, widths=None):
             p.paragraph_format.keep_with_next = r < len(rows) - 1
             p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT if c == 0 else WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.space_after = Pt(0)
+            p.paragraph_format.line_spacing_rule = WD_LINE_SPACING.EXACTLY
+            p.paragraph_format.line_spacing = Pt(LINE_SMALL)
+            east_asian_spacing(p)
             for i, piece in enumerate(re.split(r"\*\*", text)):
                 if piece:
                     set_font(p.add_run(piece), SMALL, r == 0 or i % 2 == 1)
             if r == 0:
                 shade(cell, "EEF1F5")
-    para(doc, "", size=4, after=2)
+    para(doc, "", size=4, after=0, exact=FLOAT_AFTER)   # 표 뒤 간격 (그림 캡션 뒤와 같게)
 
 
 def parse(text):
@@ -247,7 +273,8 @@ def build():
     rest = []
     for kind, content in body:
         if kind == "p" and not rest:
-            para(doc, resolve(content, labels), BODY, indent=10, after=3, left=8, right=8)
+            para(doc, resolve(content, labels), BODY, align=BODY_ALIGN, indent=10, after=PARA_AFTER, left=8, right=8,
+                 exact=LINE_BODY)
         else:
             rest.append((kind, content))
 
@@ -257,26 +284,28 @@ def build():
     set_columns(sec, 2, space_mm=6)
     for kind, content in rest:
         if kind == "h1":
-            para(doc, content, 11, True, WD_ALIGN_PARAGRAPH.LEFT, before=8, after=3).paragraph_format.keep_with_next = True
+            para(doc, content, H1_SIZE, True, WD_ALIGN_PARAGRAPH.LEFT, before=H1_BEFORE,
+                 after=H1_AFTER).paragraph_format.keep_with_next = True
         elif kind == "h2":
-            para(doc, content, 10, True, WD_ALIGN_PARAGRAPH.LEFT, before=4, after=2).paragraph_format.keep_with_next = True
+            para(doc, content, H2_SIZE, True, WD_ALIGN_PARAGRAPH.LEFT, before=H2_BEFORE,
+                 after=H2_AFTER).paragraph_format.keep_with_next = True
         elif kind == "p":
-            para(doc, resolve(content, labels), BODY, indent=10, after=2)
+            para(doc, resolve(content, labels), BODY, align=BODY_ALIGN, indent=10, after=PARA_AFTER, exact=LINE_BODY)
         elif kind == "fig":
             caption, path, label, width = content
-            p = para(doc, "", align=WD_ALIGN_PARAGRAPH.CENTER, before=4, after=1)
+            p = para(doc, "", align=WD_ALIGN_PARAGRAPH.CENTER, before=FLOAT_BEFORE, after=3)
             p.paragraph_format.keep_with_next = True
             p.add_run().add_picture(str(ROOT / path), width=Cm(width))
             para(doc, f"{labels['fig:' + label]}. {resolve(caption, labels)}", SMALL, False,
-                 WD_ALIGN_PARAGRAPH.CENTER, after=6)
+                 WD_ALIGN_PARAGRAPH.CENTER, after=FLOAT_AFTER, exact=LINE_SMALL)
         elif kind == "tbl":
             caption, label, rows, widths = content
             cap = para(doc, f"{labels['tbl:' + label]}. {resolve(caption, labels)}", SMALL, False,
-                       WD_ALIGN_PARAGRAPH.CENTER, before=4, after=2)
+                       WD_ALIGN_PARAGRAPH.CENTER, before=FLOAT_BEFORE, after=3, exact=LINE_SMALL)
             cap.paragraph_format.keep_with_next = True
             add_table(doc, [[resolve(c, labels) for c in row] for row in rows], widths)
         elif kind == "ref":
-            para(doc, content, SMALL, False, WD_ALIGN_PARAGRAPH.LEFT, after=1, hanging=14)
+            para(doc, content, SMALL, False, WD_ALIGN_PARAGRAPH.LEFT, after=2, hanging=14, exact=LINE_SMALL)
     doc.save(OUT)
     print(f"wrote {OUT} ({sum(k == 'fig' for k, _ in blocks)} figures, {sum(k == 'tbl' for k, _ in blocks)} tables)")
 

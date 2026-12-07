@@ -1,0 +1,38 @@
+{
+  "통계 (기준 20)": {
+    "n": 373,
+    "normal_hours": 50.85,
+    "false_alarm_streams": 0.52,
+    "false_alarms_per_hour": 11.52,
+    "detected": 0.957,
+    "delay_median_s": 18.0,
+    "fault_time_error_median_s": 18.0,
+    "suspect_top1": 0.603,
+    "suspicions_per_stream": 2.53,
+    "cost_per_stream_usd": 0.0
+  },
+  "엄격 통계 (기준 50)": {
+    "n": 373,
+    "normal_hours": 50.85,
+    "false_alarm_streams": 0.263,
+    "false_alarms_per_hour": 3.99,
+    "detected": 0.901,
+    "delay_median_s": 20.5,
+    "fault_time_error_median_s": 18.0,
+    "suspect_top1": 0.571,
+    "suspicions_per_stream": 1.45,
+    "cost_per_stream_usd": 0.0
+  },
+  "학습 선별 모델 (채택)": {
+    "n": 373,
+    "normal_hours": 50.85,
+    "false_alarm_streams": 0.164,
+    "false_alarms_per_hour": 1.81,
+    "detected": 0.898,
+    "delay_median_s": 48.0,
+    "fault_time_error_median_s": 18.0,
+    "suspect_top1": 0.678,
+    "suspicions_per_stream": 2.62,
+    "cost_per_stream_usd": 0.0
+  }
+}

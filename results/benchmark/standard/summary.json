@@ -1,0 +1,316 @@
+{
+  "n": 373,
+  "stopped": null,
+  "condition": "inject time given (RCAEval standard)",
+  "system": {
+    "service": {
+      "n": 373,
+      "AC@1": 0.9436997319034852,
+      "AC@3": 0.9758713136729222,
+      "AC@5": 0.9812332439678284,
+      "Avg@5": 0.9694369973190348,
+      "Chance@5": 0.1809329661625238,
+      "Lift@5": 0.788504031156511
+    },
+    "fault_type": {
+      "n": 373,
+      "type_acc": 0.944,
+      "service_and_type_acc": 0.903,
+      "by_fault": {
+        "cpu": 0.95,
+        "delay": 0.91,
+        "disk": 0.99,
+        "loss": 0.89,
+        "mem": 0.99
+      },
+      "confusion": {
+        "mem->mem": 74,
+        "disk->disk": 74,
+        "cpu->cpu": 70,
+        "delay->delay": 68,
+        "loss->loss": 66,
+        "loss->delay": 8,
+        "delay->loss": 7,
+        "cpu->disk": 3,
+        "mem->delay": 1,
+        "disk->cpu": 1,
+        "cpu->loss": 1
+      }
+    },
+    "cost_per_case_usd": 0.0032
+  },
+  "baselines": {
+    "BARO": {
+      "service": {
+        "n": 373,
+        "AC@1": 0.7158176943699732,
+        "AC@3": 0.9088471849865952,
+        "AC@5": 0.9624664879356568,
+        "Avg@5": 0.8788203753351207,
+        "Chance@5": 0.1809329661625238,
+        "Lift@5": 0.6978874091725968
+      }
+    },
+    "NSigma": {
+      "service": {
+        "n": 373,
+        "AC@1": 0.6327077747989276,
+        "AC@3": 0.868632707774799,
+        "AC@5": 0.9490616621983914,
+        "Avg@5": 0.8273458445040214,
+        "Chance@5": 0.1809329661625238,
+        "Lift@5": 0.6464128783414975
+      }
+    },
+    "ε-Diagnosis": {
+      "service": {
+        "n": 373,
+        "AC@1": 0.058981233243967826,
+        "AC@3": 0.26273458445040215,
+        "AC@5": 0.26273458445040215,
+        "Avg@5": 0.2037533512064343,
+        "Chance@5": 0.1809329661625238,
+        "Lift@5": 0.022820385043910513
+      }
+    }
+  },
+  "published": [
+    {
+      "method": "LLM 에이전트 · Qwen3.7-Plus · Python 도구만 (L0)",
+      "source": {
+        "title": "Rethinking Tool Design for Agentic RCA: A Controlled Empirical Study",
+        "arxiv": "2610.05009",
+        "url": "https://arxiv.org/abs/2610.05009",
+        "status": "arXiv 사전 공개본 v1 (2026-10-04), 학회 미기재",
+        "setup": "에이전트 1개(ReAct), Qwen 계열, 원인 서비스 순위 + 장애 유형(5종) 채점, 1회 실행",
+        "fault_time": "논문에 명시 없음",
+        "checked": "PDF 표 3(전체) · 표 5(시스템별)"
+      },
+      "overall": {
+        "AC@1": 0.854,
+        "AC@3": 0.936,
+        "Avg@5": 0.927,
+        "type_acc": 0.414
+      },
+      "per_system": {
+        "re1-ob": {
+          "AC@1": 0.864,
+          "AC@3": 0.952,
+          "Avg@5": 0.94,
+          "type_acc": 0.459
+        },
+        "re1-ss": {
+          "AC@1": 0.909,
+          "AC@3": 0.963,
+          "Avg@5": 0.959,
+          "type_acc": 0.416
+        },
+        "re1-tt": {
+          "AC@1": 0.789,
+          "AC@3": 0.893,
+          "Avg@5": 0.882,
+          "type_acc": 0.368
+        }
+      },
+      "cost_per_case_usd": 0.019,
+      "values": {
+        "AC@1": 0.854,
+        "AC@3": 0.936,
+        "Avg@5": 0.927,
+        "type_acc": 0.414
+      }
+    },
+    {
+      "method": "LLM 에이전트 · Qwen3.7-Plus · 분석 도구 위임 (L3)",
+      "source": {
+        "title": "Rethinking Tool Design for Agentic RCA: A Controlled Empirical Study",
+        "arxiv": "2610.05009",
+        "url": "https://arxiv.org/abs/2610.05009",
+        "status": "arXiv 사전 공개본 v1 (2026-10-04), 학회 미기재",
+        "setup": "에이전트 1개(ReAct), Qwen 계열, 원인 서비스 순위 + 장애 유형(5종) 채점, 1회 실행",
+        "fault_time": "논문에 명시 없음",
+        "checked": "PDF 표 3(전체) · 표 5(시스템별)"
+      },
+      "overall": {
+        "AC@1": 0.828,
+        "AC@3": 0.962,
+        "Avg@5": 0.937,
+        "type_acc": 0.456
+      },
+      "per_system": {
+        "re1-ob": {
+          "AC@1": 0.811,
+          "AC@3": 0.96,
+          "Avg@5": 0.935,
+          "type_acc": 0.496
+        },
+        "re1-ss": {
+          "AC@1": 0.901,
+          "AC@3": 1.0,
+          "Avg@5": 0.978,
+          "type_acc": 0.395
+        },
+        "re1-tt": {
+          "AC@1": 0.771,
+          "AC@3": 0.925,
+          "Avg@5": 0.898,
+          "type_acc": 0.477
+        }
+      },
+      "cost_per_case_usd": 0.008,
+      "values": {
+        "AC@1": 0.828,
+        "AC@3": 0.962,
+        "Avg@5": 0.937,
+        "type_acc": 0.456
+      }
+    },
+    {
+      "method": "LLM 에이전트 · Qwen3.7-Plus · 도구 전부 (L1+L2+L3)",
+      "source": {
+        "title": "Rethinking Tool Design for Agentic RCA: A Controlled Empirical Study",
+        "arxiv": "2610.05009",
+        "url": "https://arxiv.org/abs/2610.05009",
+        "status": "arXiv 사전 공개본 v1 (2026-10-04), 학회 미기재",
+        "setup": "에이전트 1개(ReAct), Qwen 계열, 원인 서비스 순위 + 장애 유형(5종) 채점, 1회 실행",
+        "fault_time": "논문에 명시 없음",
+        "checked": "PDF 표 3(전체) · 표 5(시스템별)"
+      },
+      "overall": {
+        "AC@1": 0.78,
+        "AC@3": 0.948,
+        "Avg@5": 0.921,
+        "type_acc": 0.49
+      },
+      "per_system": {
+        "re1-ob": {
+          "AC@1": 0.88,
+          "AC@3": 0.963,
+          "Avg@5": 0.952,
+          "type_acc": 0.528
+        },
+        "re1-ss": {
+          "AC@1": 0.787,
+          "AC@3": 0.989,
+          "Avg@5": 0.948,
+          "type_acc": 0.427
+        },
+        "re1-tt": {
+          "AC@1": 0.675,
+          "AC@3": 0.893,
+          "Avg@5": 0.861,
+          "type_acc": 0.515
+        }
+      },
+      "cost_per_case_usd": 0.03,
+      "values": {
+        "AC@1": 0.78,
+        "AC@3": 0.948,
+        "Avg@5": 0.921,
+        "type_acc": 0.49
+      }
+    },
+    {
+      "method": "LLM 재정렬 · gpt-oss-120b · 도메인 문서 없음",
+      "source": {
+        "title": "Where Root Cause Analysis Fails: A Retrieval-Reranking Decomposition",
+        "arxiv": "2609.36686",
+        "url": "https://arxiv.org/abs/2609.36686",
+        "status": "NeurIPS 2026 (Evaluations & Datasets Track) 채택, arXiv v2 (2026-11-17), RCAEval 저자(Luan Pham) 공저",
+        "setup": "통계 기법으로 후보 15개를 뽑고 LLM이 한 번 호출로 재정렬, gpt-oss-120b, 3회 평균, 장애 유형 채점 없음",
+        "fault_time": "공개 (주입 시각 앞뒤 약 6분 창)",
+        "checked": "PDF 부록 표 6"
+      },
+      "per_system": {
+        "re1-ob": {
+          "AC@1": 0.875,
+          "AC@3": 0.952,
+          "Avg@5": 0.937
+        },
+        "re1-ss": {
+          "AC@1": 0.872,
+          "AC@3": 0.989,
+          "Avg@5": 0.964
+        },
+        "re1-tt": {
+          "AC@1": 0.653,
+          "AC@3": 0.821,
+          "Avg@5": 0.809
+        }
+      },
+      "values": {
+        "AC@1": 0.8,
+        "AC@3": 0.921,
+        "Avg@5": 0.903
+      }
+    },
+    {
+      "method": "LLM 재정렬 · gpt-oss-120b · 도메인 문서 포함",
+      "source": {
+        "title": "Where Root Cause Analysis Fails: A Retrieval-Reranking Decomposition",
+        "arxiv": "2609.36686",
+        "url": "https://arxiv.org/abs/2609.36686",
+        "status": "NeurIPS 2026 (Evaluations & Datasets Track) 채택, arXiv v2 (2026-11-17), RCAEval 저자(Luan Pham) 공저",
+        "setup": "통계 기법으로 후보 15개를 뽑고 LLM이 한 번 호출로 재정렬, gpt-oss-120b, 3회 평균, 장애 유형 채점 없음",
+        "fault_time": "공개 (주입 시각 앞뒤 약 6분 창)",
+        "checked": "PDF 부록 표 6"
+      },
+      "per_system": {
+        "re1-ob": {
+          "AC@1": 0.888,
+          "AC@3": 0.96,
+          "Avg@5": 0.946
+        },
+        "re1-ss": {
+          "AC@1": 0.944,
+          "AC@3": 0.995,
+          "Avg@5": 0.979
+        },
+        "re1-tt": {
+          "AC@1": 0.685,
+          "AC@3": 0.864,
+          "Avg@5": 0.834
+        }
+      },
+      "values": {
+        "AC@1": 0.839,
+        "AC@3": 0.94,
+        "Avg@5": 0.92
+      }
+    },
+    {
+      "method": "BARO (재정렬 연구가 실행, 우리 BARO와 대조용)",
+      "source": {
+        "title": "Where Root Cause Analysis Fails: A Retrieval-Reranking Decomposition",
+        "arxiv": "2609.36686",
+        "url": "https://arxiv.org/abs/2609.36686",
+        "status": "NeurIPS 2026 (Evaluations & Datasets Track) 채택, arXiv v2 (2026-11-17), RCAEval 저자(Luan Pham) 공저",
+        "setup": "통계 기법으로 후보 15개를 뽑고 LLM이 한 번 호출로 재정렬, gpt-oss-120b, 3회 평균, 장애 유형 채점 없음",
+        "fault_time": "공개 (주입 시각 앞뒤 약 6분 창)",
+        "checked": "PDF 부록 표 6"
+      },
+      "per_system": {
+        "re1-ob": {
+          "AC@1": 0.784,
+          "AC@3": 0.936,
+          "Avg@5": 0.912
+        },
+        "re1-ss": {
+          "AC@1": 0.856,
+          "AC@3": 0.992,
+          "Avg@5": 0.962
+        },
+        "re1-tt": {
+          "AC@1": 0.56,
+          "AC@3": 0.856,
+          "Avg@5": 0.81
+        }
+      },
+      "values": {
+        "AC@1": 0.733,
+        "AC@3": 0.928,
+        "Avg@5": 0.895
+      }
+    }
+  ]
+}

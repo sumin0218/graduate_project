@@ -1,0 +1,304 @@
+"""최종보고서 원고(reports/최종보고서_원고.md)를 KCC 학술대회 양식 Word · PDF로 만든다.
+
+양식 (reports/양식/보고서양식(KCC학술대회).hwp의 유의사항):
+  A4 세로, 여백 위 30mm · 아래 20mm · 왼쪽 10mm · 오른쪽 10mm
+  제목(국문) · 제목(영문) · 요약은 1단, 본문 · 참고문헌 · 부록은 2단
+  장 · 절 번호는 1., 1.1 / 그림 명칭은 아래, 표 명칭은 위 / 글자 9pt 이상
+  글꼴: 국문 바탕체, 영문 Times New Roman
+
+원고 문법 (간단한 마크다운):
+  # 1. 서  론            장 제목          ## 1.1 배경        절 제목
+  빈 줄로 나눈 문단      **굵게**         @fig:arch / @tbl:std  → "그림 1" / "표 1"
+  ![설명](경로){#arch w=8.6}          그림 (w = 폭 cm, 설명은 그림 아래)
+  표 {#std w=24,12,12,12,12,18}: 설명  표 설명 (바로 아래 | 로 시작하는 마크다운 표, w는 열 너비 mm, 생략 가능)
+  첫 장 "# 요약"의 문단은 1단 요약으로, "# 참 고 문 헌" 아래 "[n] ..." 줄은 참고문헌으로 쓴다.
+  <!-- ... --> 줄은 무시한다.
+
+출력: reports/최종보고서.docx, reports/최종보고서.pdf (Word가 설치돼 있으면)
+실행: .venv/Scripts/python scripts/build_final_report.py
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import docx
+from docx.enum.section import WD_SECTION
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Cm, Mm, Pt, RGBColor
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC = ROOT / "reports" / "최종보고서_원고.md"
+OUT = ROOT / "reports" / "최종보고서.docx"
+FONT_KO = "바탕"             # 국문: 바탕체 (양식 권장: 바탕 · 신명조 · KoPub바탕)
+FONT_EN = "Times New Roman"  # 영문 · 숫자
+BODY, SMALL = 9.5, 9.0
+
+TITLE_KO = ["역할 분리형 멀티에이전트 기반 장애 근본 원인 분석:", "장애 감지부터 결함 종류 판별, 사람 승인까지"]
+AUTHORS_KO = "손수민ᴼ  ·  허의남"
+AFFIL_KO = "경희대학교 컴퓨터공학과"
+EMAILS = "sumin0218@khu.ac.kr · johnhuh@khu.ac.kr"
+TITLE_EN = ["A Role-Separated Multi-Agent System for Microservice Root Cause Analysis:",
+            "From Failure Detection to Fault-Type Classification and Human Approval"]
+AUTHORS_EN = "Sumin Sohn ᴼ · Eui-Nam Huh"
+AFFIL_EN = "School of Computing, Kyung Hee University"
+
+
+def set_font(run, size=BODY, bold=None, color=None):
+    run.font.name = FONT_EN   # ascii · hAnsi (영문 · 숫자)
+    run._element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), FONT_KO)
+    run.font.size = Pt(size)
+    if bold is not None:
+        run.bold = bold
+    if color:
+        run.font.color.rgb = RGBColor.from_string(color)
+
+
+def para(doc, text="", size=BODY, bold=False, align=WD_ALIGN_PARAGRAPH.JUSTIFY, indent=None, before=0, after=2,
+         hanging=None, left=None, right=None):
+    p = doc.add_paragraph()
+    pf = p.paragraph_format
+    pf.alignment = align
+    pf.line_spacing = 1.0
+    pf.space_before, pf.space_after = Pt(before), Pt(after)
+    if indent is not None:
+        pf.first_line_indent = Pt(indent)
+    if hanging is not None:
+        pf.left_indent, pf.first_line_indent = Pt(hanging), Pt(-hanging)
+    if left is not None:
+        pf.left_indent = Mm(left)
+    if right is not None:
+        pf.right_indent = Mm(right)
+    # **굵게** 처리
+    for i, piece in enumerate(re.split(r"\*\*", text)):
+        if piece:
+            set_font(p.add_run(piece), size, bold or (i % 2 == 1))
+    return p
+
+
+def set_columns(section, num, space_mm=6):
+    cols = section._sectPr.find(qn("w:cols"))
+    if cols is None:
+        cols = OxmlElement("w:cols")
+        section._sectPr.append(cols)
+    cols.set(qn("w:num"), str(num))
+    cols.set(qn("w:space"), str(int(space_mm / 25.4 * 1440)))
+
+
+def page_setup(section):
+    section.page_width, section.page_height = Mm(210), Mm(297)
+    section.top_margin, section.bottom_margin = Mm(30), Mm(20)
+    section.left_margin, section.right_margin = Mm(10), Mm(10)
+
+
+def shade(cell, fill):
+    tcPr = cell._element.get_or_add_tcPr()
+    shd = OxmlElement("w:shd")
+    shd.set(qn("w:val"), "clear")
+    shd.set(qn("w:color"), "auto")
+    shd.set(qn("w:fill"), fill)
+    tcPr.append(shd)
+
+
+COLUMN_MM = 90   # 2단 한 단 폭 (190mm - 단 간격 6mm) / 2 에서 여유를 뺀 값
+
+
+def cell_margins(table, mm=1.0):
+    """셀 좌우 여백을 줄여 좁은 단에서도 숫자가 줄바꿈되지 않게 한다."""
+    tblPr = table._tbl.tblPr
+    mar = OxmlElement("w:tblCellMar")
+    for side in ("left", "right"):
+        el = OxmlElement(f"w:{side}")
+        el.set(qn("w:w"), str(int(mm / 25.4 * 1440)))
+        el.set(qn("w:type"), "dxa")
+        mar.append(el)
+    tblPr.append(mar)
+
+
+def add_table(doc, rows, widths=None):
+    """widths: 열 너비(mm) 목록. 없으면 첫 열을 넓게 하고 나머지를 같게 나눈다."""
+    ncols = len(rows[0])
+    table = doc.add_table(rows=len(rows), cols=ncols)
+    table.style = "Table Grid"
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = False
+    cell_margins(table)
+    if not widths:
+        first = COLUMN_MM * (0.27 if ncols >= 6 else 0.33 if ncols == 5 else 0.34 if ncols == 4 else 0.5)
+        widths = [first] + [(COLUMN_MM - first) / (ncols - 1)] * (ncols - 1)
+    assert len(widths) == ncols, f"table has {ncols} columns but {len(widths)} widths"
+    for r, row in enumerate(rows):
+        tr = table.rows[r]._tr
+        trPr = tr.get_or_add_trPr()
+        cant = OxmlElement("w:cantSplit")
+        trPr.append(cant)
+        for c, text in enumerate(row):
+            cell = table.cell(r, c)
+            cell.width = Mm(widths[c])
+            cell.paragraphs[0].text = ""
+            p = cell.paragraphs[0]
+            p.paragraph_format.keep_with_next = r < len(rows) - 1
+            p.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT if c == 0 else WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.space_after = Pt(0)
+            for i, piece in enumerate(re.split(r"\*\*", text)):
+                if piece:
+                    set_font(p.add_run(piece), SMALL, r == 0 or i % 2 == 1)
+            if r == 0:
+                shade(cell, "EEF1F5")
+    para(doc, "", size=4, after=2)
+
+
+def parse(text):
+    """원고를 (종류, 내용) 블록 목록으로 바꾼다."""
+    blocks, buf = [], []
+
+    def flush():
+        if buf:
+            blocks.append(("p", " ".join(s.strip() for s in buf)))
+            buf.clear()
+
+    lines = [ln for ln in text.splitlines() if not ln.strip().startswith("<!--")]
+    i = 0
+    while i < len(lines):
+        ln = lines[i].rstrip()
+        if not ln.strip():
+            flush()
+        elif ln.startswith("## "):
+            flush()
+            blocks.append(("h2", ln[3:].strip()))
+        elif ln.startswith("# "):
+            flush()
+            blocks.append(("h1", ln[2:].strip()))
+        elif m := re.match(r"!\[(.*)\]\((.*)\)\{#(\w+)(?:\s+w=([\d.]+))?\}", ln.strip()):
+            flush()
+            blocks.append(("fig", (m.group(1), m.group(2), m.group(3), float(m.group(4) or 8.6))))
+        elif m := re.match(r"표 \{#(\w+)(?:\s+w=([\d.,]+))?\}:\s*(.*)", ln.strip()):
+            flush()
+            rows = []
+            i += 1
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                cells = [c.strip() for c in lines[i].strip().strip("|").split("|")]
+                if not all(re.fullmatch(r":?-+:?", c) for c in cells):
+                    rows.append(cells)
+                i += 1
+            widths = [float(x) for x in m.group(2).split(",")] if m.group(2) else None
+            blocks.append(("tbl", (m.group(3), m.group(1), rows, widths)))
+            continue
+        elif re.match(r"\[\d+\]", ln.strip()):
+            flush()
+            blocks.append(("ref", ln.strip()))
+        else:
+            buf.append(ln)
+        i += 1
+    flush()
+    return blocks
+
+
+def number_labels(blocks):
+    labels, fig, tbl = {}, 0, 0
+    for kind, content in blocks:
+        if kind == "fig":
+            fig += 1
+            labels["fig:" + content[2]] = f"그림 {fig}"
+        elif kind == "tbl":
+            tbl += 1
+            labels["tbl:" + content[1]] = f"표 {tbl}"
+    return labels
+
+
+def resolve(text, labels):
+    def sub(m):
+        key = m.group(1)
+        if key not in labels:
+            raise KeyError(f"unknown label @{key}")
+        return labels[key]
+    return re.sub(r"@((?:fig|tbl):[A-Za-z0-9_]+)", sub, text)   # 라벨은 영문 · 숫자만 (뒤에 붙는 조사 제외)
+
+
+def build():
+    blocks = parse(SRC.read_text(encoding="utf-8"))
+    labels = number_labels(blocks)
+    doc = docx.Document()
+    normal = doc.styles["Normal"]
+    normal.font.name = FONT_EN
+    normal.element.get_or_add_rPr().get_or_add_rFonts().set(qn("w:eastAsia"), FONT_KO)
+    normal.font.size = Pt(BODY)
+    page_setup(doc.sections[0])
+    set_columns(doc.sections[0], 1)
+
+    # 1단: 제목 · 저자 · 영문 제목 · 요약
+    for line in TITLE_KO:
+        para(doc, line, 16, True, WD_ALIGN_PARAGRAPH.CENTER, after=0)
+    para(doc, AUTHORS_KO, 10.5, True, WD_ALIGN_PARAGRAPH.CENTER, before=8, after=0)
+    para(doc, AFFIL_KO, 10, False, WD_ALIGN_PARAGRAPH.CENTER, after=0)
+    para(doc, EMAILS, 9.5, False, WD_ALIGN_PARAGRAPH.CENTER, after=8)
+    for line in TITLE_EN:
+        para(doc, line, 12, True, WD_ALIGN_PARAGRAPH.CENTER, after=0)
+    para(doc, AUTHORS_EN, 10, False, WD_ALIGN_PARAGRAPH.CENTER, before=6, after=0)
+    para(doc, AFFIL_EN, 9.5, False, WD_ALIGN_PARAGRAPH.CENTER, after=10)
+
+    body = iter(blocks)
+    kind, content = next(body)
+    assert kind == "h1" and content.replace(" ", "") == "요약", "원고 첫 장은 '# 요약'이어야 한다"
+    para(doc, "요   약", 10.5, True, WD_ALIGN_PARAGRAPH.CENTER, after=4)
+    rest = []
+    for kind, content in body:
+        if kind == "p" and not rest:
+            para(doc, resolve(content, labels), BODY, indent=10, after=3, left=8, right=8)
+        else:
+            rest.append((kind, content))
+
+    # 2단: 본문 · 참고문헌 · 부록
+    sec = doc.add_section(WD_SECTION.CONTINUOUS)
+    page_setup(sec)
+    set_columns(sec, 2, space_mm=6)
+    for kind, content in rest:
+        if kind == "h1":
+            para(doc, content, 11, True, WD_ALIGN_PARAGRAPH.LEFT, before=8, after=3).paragraph_format.keep_with_next = True
+        elif kind == "h2":
+            para(doc, content, 10, True, WD_ALIGN_PARAGRAPH.LEFT, before=4, after=2).paragraph_format.keep_with_next = True
+        elif kind == "p":
+            para(doc, resolve(content, labels), BODY, indent=10, after=2)
+        elif kind == "fig":
+            caption, path, label, width = content
+            p = para(doc, "", align=WD_ALIGN_PARAGRAPH.CENTER, before=4, after=1)
+            p.paragraph_format.keep_with_next = True
+            p.add_run().add_picture(str(ROOT / path), width=Cm(width))
+            para(doc, f"{labels['fig:' + label]}. {resolve(caption, labels)}", SMALL, False,
+                 WD_ALIGN_PARAGRAPH.CENTER, after=6)
+        elif kind == "tbl":
+            caption, label, rows, widths = content
+            cap = para(doc, f"{labels['tbl:' + label]}. {resolve(caption, labels)}", SMALL, False,
+                       WD_ALIGN_PARAGRAPH.CENTER, before=4, after=2)
+            cap.paragraph_format.keep_with_next = True
+            add_table(doc, [[resolve(c, labels) for c in row] for row in rows], widths)
+        elif kind == "ref":
+            para(doc, content, SMALL, False, WD_ALIGN_PARAGRAPH.LEFT, after=1, hanging=14)
+    doc.save(OUT)
+    print(f"wrote {OUT} ({sum(k == 'fig' for k, _ in blocks)} figures, {sum(k == 'tbl' for k, _ in blocks)} tables)")
+
+
+def to_pdf():
+    """Word로 PDF를 만들고 쪽수를 알려 준다. Word가 없으면 건너뛴다."""
+    pdf = OUT.with_suffix(".pdf")
+    script = (f"$w = New-Object -ComObject Word.Application; $w.Visible = $false; "
+              f"$d = $w.Documents.Open('{OUT}'); $n = $d.ComputeStatistics(2); "
+              f"$d.ExportAsFixedFormat('{pdf}', 17); $d.Close(0); $w.Quit(); Write-Output \"pages $n\"")
+    try:
+        result = subprocess.run(["powershell", "-NoProfile", "-Command", script], capture_output=True, text=True,
+                                timeout=180)
+    except (FileNotFoundError, subprocess.TimeoutExpired) as e:
+        print(f"PDF skipped: {e}")
+        return
+    print(result.stdout.strip() or result.stderr.strip()[:500])
+    if pdf.exists():
+        print(f"wrote {pdf}")
+
+
+if __name__ == "__main__":
+    build()
+    if "--no-pdf" not in sys.argv:
+        to_pdf()

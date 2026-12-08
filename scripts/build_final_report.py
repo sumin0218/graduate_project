@@ -44,13 +44,14 @@ PARA_AFTER = 3                          # 본문 문단 뒤
 H1_SIZE, H1_BEFORE, H1_AFTER = 11.5, 14, 6   # 장 제목 (1. 서론)
 H2_SIZE, H2_BEFORE, H2_AFTER = 10, 9, 4      # 절 제목 (1.1 ...)
 FLOAT_BEFORE, FLOAT_AFTER = 8, 10       # 그림 · 표 덩어리 앞뒤
+ABSTRACT_AFTER = 22                      # 1단 요약 끝과 2단 본문(서론) 사이
 
-TITLE_KO = ["역할 분리형 멀티에이전트 기반 장애 근본 원인 분석:", "장애 감지부터 결함 유형 판별, 사람 승인까지"]
+TITLE_KO = ["역할 분리형 멀티에이전트 기반 장애 근본 원인 분석:", "LLM 진단과 학습 기반 결함 유형 판별의 결합"]
 AUTHORS_KO = "손수민ᴼ · 허의남"
 AFFIL_KO = "경희대학교 컴퓨터공학과"
 EMAILS = "sumin0218@khu.ac.kr · johnhuh@khu.ac.kr"
 TITLE_EN = ["A Role-Separated Multi-Agent System for Microservice Root Cause Analysis:",
-            "From Failure Detection to Fault-Type Classification and Human Approval"]
+            "Combining LLM Diagnosis with Learned Fault-Type Classification"]
 AUTHORS_EN = "Sumin Sohnᴼ · Eui-Nam Huh"
 AFFIL_EN = "School of Computing, Kyung Hee University"
 
@@ -325,13 +326,16 @@ def build():
     kind, content = next(body)
     assert kind == "h1" and content.replace(" ", "") == "요약", "원고 첫 장은 '# 요약'이어야 한다"
     para(doc, "요   약", 10.5, True, WD_ALIGN_PARAGRAPH.CENTER, after=4)
-    rest = []
+    rest, last_abstract = [], None
     for kind, content in body:
         if kind == "p" and not rest:
-            para(doc, resolve(content, labels), BODY, align=BODY_ALIGN, indent=10, after=PARA_AFTER, left=8, right=8,
-                 exact=LINE_BODY)
+            last_abstract = para(doc, resolve(content, labels), BODY, align=BODY_ALIGN, indent=10, after=PARA_AFTER,
+                                 left=8, right=8, exact=LINE_BODY)
         else:
             rest.append((kind, content))
+    # 요약과 서론 사이를 넓힌다: 연속 구역 경계에서는 다음 장 제목의 앞 간격이 무시되므로 요약 쪽 뒤 간격으로 띄운다
+    if last_abstract is not None:
+        last_abstract.paragraph_format.space_after = Pt(ABSTRACT_AFTER)
 
     # 2단: 본문 · 참고문헌 · 부록
     sec = doc.add_section(WD_SECTION.CONTINUOUS)

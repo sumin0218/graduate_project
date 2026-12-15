@@ -1,5 +1,5 @@
-// 12 · 13주차 진행 보고 덱 (교수님께 메일로 전달, 발표 없음). presentation/week13/의 그림을 쓴다.
-//   실행: node presentation/builders/build_week13.js [출력 경로]   기본 → presentation/week13_meeting.pptx
+// 12 · 13주차 진행 보고 덱 (교수님께 메일로 전달, 발표 없음). presentation/weekly/week13/의 그림을 쓴다.
+//   실행: node presentation/builders/build_week13.js [출력 경로]   기본 → presentation/weekly/week13_meeting.pptx
 //   그림 다시 만들기: scripts/draw_rca_overview.py, scripts/draw_week13_figures.py, scripts/screenshot_dashboard.py
 // 디자인은 이전 주차 덱(week9 · week11_meeting.pptx)을 따른다:
 //   표지 = 남색 배경 + 파랑 · 청록 띠, 본문 = 흰 배경 + 왼쪽 남색 띠 + 영문 머리말 + 26pt 남색 제목 + 파란 밑줄 + 오른쪽 아래 쪽번호,
@@ -12,9 +12,9 @@ const pptxgen = require("pptxgenjs");
 const { applyTheme } = require("./apply_theme.js");
 
 const ROOT = path.resolve(__dirname, "..", "..");
-const IMG = (name) => path.join(ROOT, "presentation", "week13", name);
+const IMG = (name) => path.join(ROOT, "presentation", "weekly", "week13", name);
 // 출력 경로를 인자로 바꿀 수 있다 (파일이 PowerPoint에 열려 있어 덮어쓸 수 없을 때 등)
-const OUT = process.argv[2] ? path.resolve(process.argv[2]) : path.join(ROOT, "presentation", "week13_meeting.pptx");
+const OUT = process.argv[2] ? path.resolve(process.argv[2]) : path.join(ROOT, "presentation", "weekly", "week13_meeting.pptx");
 
 // 이전 덱에서 뽑은 색
 const THEME = {

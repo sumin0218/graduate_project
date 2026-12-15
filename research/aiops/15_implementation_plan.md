@@ -451,9 +451,9 @@ RE1 · RE3 원본 ──(export)──▶ 과제 폴더(정답 분리) ──(bl
   - 12주차 교수 피드백: "RCA 핵심 중심으로 단순하게 도식화하고, 평가는 대시보드 가시화로 받는다." GUI를 평가의 중심으로 올렸다.
   - 용도를 나눈다: **대시보드 = 운영자가 쓰는 서비스 화면**(장애 분석 · 장애 목록, 승인 · 반려), **교수 보고 · 보고서용 지표 = 밝은 배경 그림 파일**(`scripts/draw_week13_figures.py`). 대시보드에는 정답률 · 비교 같은 연구 지표를 넣지 않는다.
   - 첫 버전 (2026-11-29, `app/dashboard.py`, 실행 `.venv/Scripts/streamlit run app/dashboard.py`): 어두운 관제 화면, 쉬운 문장. 장애 분석 화면은 결론(원인 서비스 · 장애 종류 · 시작 시각, 사람 확인 여부) → 어느 서비스가 먼저 이상해졌나(열지도) → 어떤 종류인가(확률) → 원인 서비스에서 무엇이 변했나(지표에서 계산한 문장과 그래프) → 어떻게 결론을 냈나(처리 단계) 순서다. 저장된 실행 결과만 읽어 API 비용이 없다.
-  - 그림 (`presentation/week13/`): 핵심 도식 `rca_overview.png`, 결과 `fig_result.png` · `fig_by_type.png`, 화면 예시 `dashboard_detail.png` · `dashboard_list.png` (`scripts/screenshot_dashboard.py`).
+  - 그림 (`presentation/weekly/week13/`): 핵심 도식 `rca_overview.png`, 결과 `fig_result.png` · `fig_by_type.png`, 화면 예시 `dashboard_detail.png` · `dashboard_list.png` (`scripts/screenshot_dashboard.py`).
   - **데스크톱 앱(exe) 프로토타입** (2026-11-29, 설계 `design/desktop_app.md`, 코드 `app/desktop.py`, 묶기 `scripts/build_desktop.py` → `dist/RCA/RCA.exe`, 폴더 약 500MB): NiceGUI 데스크톱 창. 실시간 감시(기록 재생, 서비스별 선 그래프, 학습 선별 모델 경보) → 경보에서 원인 분석 시작(실제 AI 호출, 관문 + Supervisor) → 장애 분석 화면 → 승인 · 반려(사용자 PC에 저장). API 키는 exe에 넣지 않고 설정 창에서 입력해 Windows 자격 증명 관리자에 저장. exe 실행 확인: 시작 약 50초, 감시 → 경보 → 분석 → 결과 화면까지 오류 없음. 웹 대시보드(`app/dashboard.py`)와 화면 부품은 `app/rca_view.py`로 함께 쓴다.
-  - 12 · 13주차 보고 자료: `presentation/week13_meeting.pptx` (15장, 기존 덱 디자인, 빌더 `presentation/builders/build_week13.js`).
+  - 12 · 13주차 보고 자료: `presentation/weekly/week13_meeting.pptx` (15장, 기존 덱 디자인, 빌더 `presentation/builders/build_week13.js`).
 - [ ] 결과 정리, **최종보고서(KCC 2단 6p)**, 부심 평가 대비
 
 ---

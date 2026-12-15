@@ -7,7 +7,7 @@
   AI 혼자: Haiku 첫 진단이 직접 말한 종류 (full · fixed 실행 6회)
   이 시스템: Supervisor 구조 최종 답 (full 실행 3회. 관문 구조는 기록 재현에서 같은 정답률)
   비싼 AI 혼자 · 비싼 AI + 학습 모델: Opus 실행 1회
-출력: presentation/week13/
+출력: presentation/weekly/week13/
 실행: .venv/Scripts/python scripts/draw_week13_figures.py
 """
 import json
@@ -26,7 +26,7 @@ from summarize_phase3 import load_answers, runs  # noqa: E402
 
 from RCAEval.benchmark.scoring import to_service  # noqa: E402
 
-OUT = ROOT / "presentation" / "week13"
+OUT = ROOT / "presentation" / "weekly" / "week13"
 INK, MUTED, LINE = "#18202B", "#5A6572", "#D5DBE2"
 OURS, OTHER = "#2F6FD0", "#C5CCD6"
 FAULTS = {"cpu": "CPU 과부하", "mem": "메모리 과다", "disk": "디스크 과부하", "delay": "네트워크 지연", "loss": "패킷 손실"}

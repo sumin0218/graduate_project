@@ -1,10 +1,10 @@
 ﻿# build_24.js가 만든 final_24_raw.pptx를 PowerPoint로 열어
 
 
-#   1) 글꼴(Pretendard)을 포함해 presentation/final/최종발표_24장.pptx 로 저장하고
+#   1) 글꼴(Pretendard)을 포함해 presentation/final/이전판/최종발표_24장.pptx 로 저장하고
 
 
-#   2) 같은 내용을 presentation/final/최종발표_24장.pdf 로 내보낸다.
+#   2) 같은 내용을 presentation/final/이전판/최종발표_24장.pdf 로 내보낸다.
 
 
 # 실행: powershell -NoProfile -ExecutionPolicy Bypass -File presentation/builders/finish_24.ps1
@@ -16,10 +16,10 @@ $root = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 $raw = Join-Path $root "presentation\final\build\final_24_raw.pptx"
 
 
-$pptx = Join-Path $root "presentation\final\최종발표_24장.pptx"
+$pptx = Join-Path $root "presentation\final\이전판\최종발표_24장.pptx"
 
 
-$pdf = Join-Path $root "presentation\final\최종발표_24장.pdf"
+$pdf = Join-Path $root "presentation\final\이전판\최종발표_24장.pdf"
 
 
 

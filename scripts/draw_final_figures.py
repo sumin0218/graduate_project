@@ -262,7 +262,7 @@ MARK = (255, 176, 32)   # 어두운 화면에서 잘 보이는 주황
 def crop_app():
     """앱 화면에서 왼쪽 사례 목록을 빼고 핵심 영역만 남긴 뒤, 핵심 위치에 얇은 테두리와 번호를 단다."""
     from PIL import Image, ImageDraw, ImageFont
-    src = ROOT / "presentation" / "week13"
+    src = ROOT / "presentation" / "weekly" / "week13"
     font = ImageFont.truetype("malgunbd.ttf", 46)
     r = 32
     for name, (crop, marks) in APP_CROPS.items():

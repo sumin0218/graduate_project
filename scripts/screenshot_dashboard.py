@@ -2,7 +2,7 @@
 
 설치된 Edge를 Playwright로 띄워, 그래프가 다 그려진 뒤에 찍는다 (브라우저 내려받기 없음).
 먼저 대시보드를 켠다: .venv/Scripts/streamlit run app/dashboard.py
-실행: .venv/Scripts/python scripts/screenshot_dashboard.py [--case re1-tt-0011] [--out presentation/week13]
+실행: .venv/Scripts/python scripts/screenshot_dashboard.py [--case re1-tt-0011] [--out presentation/weekly/week13]
 """
 import argparse
 from pathlib import Path
@@ -20,7 +20,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--case", default="re1-tt-0011")
     ap.add_argument("--url", default="http://localhost:8501")
-    ap.add_argument("--out", default=str(ROOT / "presentation" / "week13"))
+    ap.add_argument("--out", default=str(ROOT / "presentation" / "weekly" / "week13"))
     args = ap.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

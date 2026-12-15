@@ -7,6 +7,8 @@
 // 노트: presentation/대본/최종발표_심사용_문구대본수정_대본.md의 장별 대본을 맨 앞에, 화면에서 뺀 수치 · 출처를 그 아래에 둔다(마지막 장에는 예상 질문).
 // 실행: node presentation/builders/build_scriptfix.js → presentation/final/build/final_scriptfix_raw.pptx
 //       이어서 presentation/builders/finish_scriptfix.ps1 (글꼴 포함 저장 + PDF → presentation/final/최종발표_심사용_문구대본수정.*)
+// 공개용: DECK_PUBLIC=1 node presentation/builders/build_scriptfix.js → final_public_raw.pptx (표지 사진 없음)
+//       이어서 presentation/builders/finish_public.ps1 → presentation/final/최종발표.pdf (GitHub에 올리는 판)
 // 자산: designfix_assets.py (그라데이션 · 선형 아이콘), message_assets.py (경희대 · Claude · OpenAI 공식 로고)
 const fs = require("fs");
 const path = require("path");
@@ -16,7 +18,8 @@ const ROOT = path.resolve(__dirname, "..", "..");
 const ASSETS = path.join(ROOT, "presentation", "final", "assets");
 const LOGO = (name) => path.join(ASSETS, "logos", `${name}.png`);
 const ICON = (name, color = "blue") => path.join(ASSETS, "icons", `${name}_${color}.png`);
-const OUT = path.join(ROOT, "presentation", "final", "build", "final_scriptfix_raw.pptx");
+const PUBLIC = process.env.DECK_PUBLIC === "1";   // 공개 저장소용: 발표자 사진을 넣지 않는다
+const OUT = path.join(ROOT, "presentation", "final", "build", PUBLIC ? "final_public_raw.pptx" : "final_scriptfix_raw.pptx");
 const { applyTheme } = require("./apply_theme.js");
 
 // Anthropic 상표 지침(anthropic.com/legal/trademark-guidelines)은 사전 승인된 자료에만 쓰도록 한다.
@@ -232,9 +235,11 @@ def("cover", (page) => {
   text(s, "손수민 · 컴퓨터공학과 21학번", { x, y: 5.05, w: 8, h: 0.45, fontFace: F.medium, fontSize: 22, color: C.onDark, objectName: "발표자" });
   text(s, "허의남 교수", { x, y: 5.55, w: 8, h: 0.4, fontSize: 19, color: "DCE7FF", objectName: "지도교수" });
   // 발표자 증명사진: 원본 비율(632 × 804) 그대로, 흰 바탕 카드 위. 아래 끝을 지도교수 줄(5.95)에 맞춘다.
-  const ph = 2.75, pw = ph * 632 / 804, pad = 0.07, px = XR - pw - pad, py = 5.95 - ph;
-  round(s, px - pad, py - pad, pw + 2 * pad, ph + 2 * pad, { fill: { color: C.bg }, line: { type: "none" }, objectName: "사진 바탕" }, R_BADGE);
-  s.addImage({ path: path.join(ASSETS, "presenter_photo.png"), x: px, y: py, w: pw, h: ph, objectName: "발표자 사진", altText: "발표자 손수민 사진" });
+  if (!PUBLIC) {
+    const ph = 2.75, pw = ph * 632 / 804, pad = 0.07, px = XR - pw - pad, py = 5.95 - ph;
+    round(s, px - pad, py - pad, pw + 2 * pad, ph + 2 * pad, { fill: { color: C.bg }, line: { type: "none" }, objectName: "사진 바탕" }, R_BADGE);
+    s.addImage({ path: path.join(ASSETS, "presenter_photo.png"), x: px, y: py, w: pw, h: ph, objectName: "발표자 사진", altText: "발표자 손수민 사진" });
+  }
   footer(s, page, { dark: true, project: false });
   notes(s, 0, null, null);
 });

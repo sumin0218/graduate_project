@@ -1,7 +1,7 @@
 """핵심 도식: 장애 감지 → 원인 분석(RCA: 어디서 · 무엇이 · 맞나) → 리포트 · 사람 승인, 핵심 결과 한 줄.
 
 12주차 교수 피드백("RCA 중심으로 단순하게")을 반영한 보고 · 발표용 그림이다.
-출력: presentation/week13/rca_overview.png
+출력: presentation/weekly/week13/rca_overview.png
 실행: .venv/Scripts/python scripts/draw_rca_overview.py
 """
 from pathlib import Path
@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "presentation" / "week13" / "rca_overview.png"
+OUT = ROOT / "presentation" / "weekly" / "week13" / "rca_overview.png"
 
 INK, MUTED, LINE, PAPER = "#18202B", "#5A6572", "#C9D0D8", "#FFFFFF"
 ACCENT, ACCENT_SOFT = "#2F6FD0", "#EAF1FB"

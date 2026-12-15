@@ -23,3 +23,7 @@ agent_tasks/
 # 데스크톱 앱 빌드 결과 (scripts/build_desktop.py)
 build/
 dist/
+
+# 공개하지 않는 파일: 발표자 사진, 사진이 표지에 들어간 발표 파일 (공개판은 presentation/final/최종발표.pdf)
+presentation/final/assets/presenter_photo.png
+presentation/final/최종발표_심사용*

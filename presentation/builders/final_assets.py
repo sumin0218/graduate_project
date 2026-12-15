@@ -1,6 +1,6 @@
 """최종 발표 자료용 앱 화면 조각을 원본 캡처(보고서 그림 2 · 3의 원본)에서 잘라 낸다.
 
-원본: presentation/week13/app_monitor.png, app_analysis.png (2220 x 1410)
+원본: presentation/weekly/week13/app_monitor.png, app_analysis.png (2220 x 1410)
 출력: presentation/final/assets/
 실행: .venv/Scripts/python presentation/builders/final_assets.py
 """
@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "presentation" / "week13"
+SRC = ROOT / "presentation" / "weekly" / "week13"
 OUT = ROOT / "presentation" / "final" / "assets"
 
 CROPS = {

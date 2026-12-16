@@ -16,7 +16,7 @@
 | 자료 | 위치 |
 |---|---|
 | 최종보고서 (KCC 학술대회 양식, 10쪽) | [reports/최종보고서.pdf](reports/최종보고서.pdf) |
-| 최종 발표 자료 (25장) | [presentation/final/최종발표.pdf](presentation/final/최종발표.pdf) |
+| 최종 발표 자료 (26장) | [presentation/final/최종발표.pdf](presentation/final/최종발표.pdf) |
 | 사례별 결과표 (373건, 보고서 수치의 원자료) | [results/benchmark/cases.csv](results/benchmark/cases.csv) |
 | 시스템 코드 | [src/rca_mas/](src/rca_mas/) |
 | 데스크톱 앱 | [app/desktop.py](app/desktop.py) |
